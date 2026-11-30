@@ -61,12 +61,33 @@ public final class KCustomerInfo: AbstractCustomerInfo, Encodable {
         nonSubscriptions.map(\.productIdentifier)
     }
 
-    init(info: RevenueCat.CustomerInfo) {
-        entitlements = KEntitlementInfos(entitlements: info.entitlements)
-        activeSubscriptions = info.activeSubscriptions
-        allPurchasedProductIdentifiers = info.allPurchasedProductIdentifiers
-        latestExpirationDate = info.latestExpirationDate
-        nonSubscriptions = info.nonSubscriptions.map { KNonSubscriptionTransaction(transaction: $0) }
+    /// Debug and TestFlight builds leave ignored test purchases out (see
+    /// ``IgnoredTestPurchases``) of the entitlements, active subscriptions,
+    /// non-subscription purchases, purchased product ids and latest expiration date.
+    /// Production purchases are never left out.
+    init(
+        info: RevenueCat.CustomerInfo,
+        ignoring ignoredProductIDs: Set<String> = IgnoredTestPurchases.productIDs
+    ) {
+        entitlements = KEntitlementInfos(entitlements: info.entitlements) {
+            IgnoredTestPurchases.ignores($0, in: info, ignoring: ignoredProductIDs)
+        }
+        activeSubscriptions = info.activeSubscriptions.filter {
+            !IgnoredTestPurchases.ignoresSubscription($0, in: info, ignoring: ignoredProductIDs)
+        }
+        allPurchasedProductIdentifiers = info.allPurchasedProductIdentifiers.filter {
+            !IgnoredTestPurchases.ignoresProduct($0, in: info, ignoring: ignoredProductIDs)
+        }
+        let subscriptions = Array(info.subscriptionsByProductIdentifier.values)
+        let keptSubscriptions = subscriptions.filter {
+            !IgnoredTestPurchases.ignores($0, ignoring: ignoredProductIDs)
+        }
+        latestExpirationDate = keptSubscriptions.count == subscriptions.count
+            ? info.latestExpirationDate
+            : keptSubscriptions.compactMap(\.expiresDate).max()
+        nonSubscriptions = info.nonSubscriptions
+            .filter { !IgnoredTestPurchases.ignores($0, ignoring: ignoredProductIDs) }
+            .map { KNonSubscriptionTransaction(transaction: $0) }
         requestDate = info.requestDate
         firstSeen = info.firstSeen
         originalAppUserId = info.originalAppUserId
@@ -88,9 +109,17 @@ public final class KEntitlementInfos: NSObject, Encodable, Sendable {
         return all[key]
     }
 
-    init(entitlements: RevenueCat.EntitlementInfos) {
+    /// - Parameter isIgnored: whether an entitlement comes from an ignored test
+    ///   purchase (see ``IgnoredTestPurchases``), so it is reported inactive.
+    init(
+        entitlements: RevenueCat.EntitlementInfos,
+        isIgnored: (RevenueCat.EntitlementInfo) -> Bool = { _ in false }
+    ) {
         all = entitlements.all.reduce(into: [String: KEntitlementInfo]()) { all, entitlement in
-            all[entitlement.key] = KEntitlementInfo(info: entitlement.value)
+            all[entitlement.key] = KEntitlementInfo(
+                info: entitlement.value,
+                isIgnored: isIgnored(entitlement.value)
+            )
         }
     }
 }
@@ -163,9 +192,11 @@ public final class KEntitlementInfo: NSObject, Encodable, Sendable {
      */
     public let ownershipType: KPurchaseOwnershipType
 
-    init(info: RevenueCat.EntitlementInfo) {
+    /// - Parameter isIgnored: an ignored test purchase (see ``IgnoredTestPurchases``),
+    ///   reported inactive.
+    init(info: RevenueCat.EntitlementInfo, isIgnored: Bool = false) {
         identifier = info.identifier
-        isActive = info.isActive
+        isActive = info.isActive && !isIgnored
         willRenew = info.willRenew
         periodType = KPeriodType(rawValue: info.periodType.rawValue)
         latestPurchaseDate = info.latestPurchaseDate
