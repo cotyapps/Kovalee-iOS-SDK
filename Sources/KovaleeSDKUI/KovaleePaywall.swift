@@ -96,11 +96,6 @@ import Foundation
                     PaywallView()
                 }
             }
-            .overlay(alignment: .top) {
-                IgnoredTestPurchasesBadge {
-                    useIgnoredTestPurchasesAgain()
-                }
-            }
             .onAppear {
                 signal.reset()
                 Kovalee.sendEvent(event: BasicEvent.pageViewPaywall(source: source))
@@ -185,6 +180,15 @@ import Foundation
             }
             .onRequestedDismissal {
                 onDismiss?(false)
+            }
+            // After the RevenueCat callbacks, never before them: RevenueCatUI reports
+            // purchases and restores through preferences whose `reduce` keeps the
+            // last value, so an overlay applied first replaces the paywall's values
+            // with its own empty ones and no purchase or restore callback fires.
+            .overlay(alignment: .top) {
+                IgnoredTestPurchasesBadge {
+                    useIgnoredTestPurchasesAgain()
+                }
             }
         }
 
