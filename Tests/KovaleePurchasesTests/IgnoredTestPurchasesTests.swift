@@ -90,6 +90,29 @@ struct IgnoredTestPurchasesTests {
         #expect(KCustomerInfo(info: info, ignoring: [weekly]).activeSubscriptions == [yearly])
     }
 
+    @Test func anIgnoredSubscriptionLeavesThePerProductRecords() throws {
+        let info = try customerInfo(
+            subscriptions: [weekly: .sandbox, yearly: .sandbox],
+            entitlementProduct: yearly
+        )
+
+        let wrapped = KCustomerInfo(info: info, ignoring: [weekly])
+        #expect(Set(wrapped.subscriptionsByProductIdentifier.keys) == [yearly])
+
+        let untouched = KCustomerInfo(info: info, ignoring: [])
+        #expect(Set(untouched.subscriptionsByProductIdentifier.keys) == [weekly, yearly])
+    }
+
+    @Test func aPayingCustomersPerProductRecordsAreKept() throws {
+        let info = try customerInfo(
+            subscriptions: [weekly: .production, yearly: .production],
+            entitlementProduct: yearly
+        )
+        let wrapped = KCustomerInfo(info: info, ignoring: [weekly, yearly])
+
+        #expect(Set(wrapped.subscriptionsByProductIdentifier.keys) == [weekly, yearly])
+    }
+
     @Test func ignoringOneOfTwoProductsKeepsTheEntitlement() throws {
         // RevenueCat names the lifetime as the entitlement's product, but the weekly,
         // which isn't ignored, still grants it.
