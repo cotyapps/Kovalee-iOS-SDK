@@ -93,16 +93,20 @@ final class StoreDataModelMappingTests: XCTestCase {
         XCTAssertEqual(info.subscriptionsByProductIdentifier["monthly.sub"]?.price?.amount, 5)
     }
 
-    func testFormattedPriceUsesCurrencyStyle() throws {
+    func testFormattedPriceIsRevenueCatsOwn() throws {
         let json = CustomerInfoFixture.response(
             subscriptions: [
                 "monthly.sub": CustomerInfoFixture.subscription(price: (currency: "USD", amount: 3.99)),
             ]
         )
-        let info = KCustomerInfo(info: try CustomerInfoFixture.customerInfo(json: json))
-        let price = try XCTUnwrap(info.subscriptionsByProductIdentifier["monthly.sub"]?.price)
+        let revenueCatInfo = try CustomerInfoFixture.customerInfo(json: json)
+        let expected = try XCTUnwrap(revenueCatInfo.subscriptionsByProductIdentifier["monthly.sub"]?.price?.formatted)
+        let price = try XCTUnwrap(
+            KCustomerInfo(info: revenueCatInfo).subscriptionsByProductIdentifier["monthly.sub"]?.price
+        )
 
-        XCTAssertEqual(price.formatted(locale: Locale(identifier: "en_US")), "$3.99")
+        XCTAssertFalse(price.formatted.isEmpty)
+        XCTAssertEqual(price.formatted, expected)
     }
 
     /// The distinction Grit needs: `willRenew == false` alone cannot say *why* — these two dates can.
@@ -252,7 +256,7 @@ final class StoreDataModelMappingTests: XCTestCase {
         XCTAssertEqual(info.subscriptionsByProductIdentifier["normal.sub"]?.store, .appStore)
     }
 
-    /// Non-subscription transactions tolerate an unknown store per record, unlike subscriptions.
+    /// Non-subscription transactions tolerate an unknown store per record, like subscriptions.
     func testUnrecognisedStoreOnNonSubscriptionDegradesPerRecord() throws {
         let json = CustomerInfoFixture.response(
             nonSubscriptions: [

@@ -27,7 +27,7 @@ It's part of a broader project KovaleeSDK
 
   spec.dependency 'KovaleeSDK'
   spec.dependency "KovaleeRemoteConfig"
-  spec.dependency "RevenueCat", '>= 5.25.3'
+  spec.dependency "RevenueCat", '>= 5.93.0'
 
   spec.static_framework = true
 end

@@ -152,8 +152,12 @@ public extension Kovalee {
     /// - Note: ``KCustomerInfoFetchPolicy/cachedOrFetched`` throws `KovaleeError.userAlreadyInBundle`
     ///   for users in a Kovalee bundle, exactly like ``customerInfo()``.
     ///   ``KCustomerInfoFetchPolicy/fetchCurrent`` does **not** — it queries RevenueCat directly and
-    ///   returns the store's view of the customer regardless of bundle membership. It is a pure
-    ///   read: unlike the cached path, it does not update the `premium` user property.
+    ///   returns the store's view of the customer regardless of bundle membership. Unlike the
+    ///   cached path, it does not update the `premium` user property. When the fetched info
+    ///   differs from RevenueCat's cache, the purchase delegate's `didReceiveUpdate` is called.
+    ///
+    /// - Throws: ``PurchaseError`` when the SDK or RevenueCat is not ready, or when no customer
+    ///   info is produced.
     static func customerInfo(fetchPolicy: KCustomerInfoFetchPolicy) async throws -> KCustomerInfo {
         guard shared.kovaleeManager != nil else {
             throw PurchaseError.initializationProblem
@@ -164,7 +168,7 @@ public extension Kovalee {
             // Same call as the no-argument `customerInfo()`; the one contract difference at this
             // signature is that a `nil` result becomes an error, because the return is non-optional.
             guard let info = try await Self.customerInfo() else {
-                throw PurchaseError.rcNotYetInitialized
+                throw PurchaseError.customerInfoUnavailable
             }
             return info
 
@@ -172,7 +176,7 @@ public extension Kovalee {
             guard Purchases.isConfigured else {
                 throw PurchaseError.rcNotYetInitialized
             }
-            // Pure read — deliberately no `setIsUserPremium` mirror. The manager only mirrors
+            // Deliberately no `setIsUserPremium` mirror. The manager only mirrors
             // premium status for non-bundle users (its bundle check isn't readable from here),
             // and a bundle user's premium comes from another Kovalee app: mirroring this app's
             // store-only view would flip their `premium` property to "no".

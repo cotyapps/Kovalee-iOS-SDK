@@ -3,9 +3,16 @@ import KovaleeFramework
 import RevenueCat
 
 // swiftlint:disable file_length
-enum PurchaseError: Error {
+/// Errors thrown by the purchase APIs before a request reaches the store.
+public enum PurchaseError: Error, Sendable {
+    /// The Kovalee SDK is not initialized.
     case initializationProblem
+
+    /// RevenueCat is not configured yet.
     case rcNotYetInitialized
+
+    /// The SDK is ready but produced no customer info.
+    case customerInfoUnavailable
 }
 
 /// A container for the most recent customer info
@@ -31,6 +38,10 @@ public final class KCustomerInfo: AbstractCustomerInfo, Encodable {
     /// entitlement to a single winning product, so two products granting the same entitlement
     /// surface as one ``KEntitlementInfo``. This dictionary keeps both records, which is what makes
     /// overlapping subscriptions (double billing, or a lifetime alongside a subscription) detectable.
+    ///
+    /// Ignored test purchases (see ``IgnoredTestPurchases``) are left out, as they are from
+    /// ``activeSubscriptions``. An entitlement can still be active and name an ignored product
+    /// when another purchase grants it, so its `productIdentifier` may have no record here.
     public let subscriptionsByProductIdentifier: [String: KSubscriptionInfo]
 
     /// Returns the fetch date of this CustomerInfo.
@@ -428,25 +439,13 @@ public struct KProductPaidPrice: Encodable, Sendable {
     /// ISO 4217 currency code of ``amount``, passed through without validation.
     public let currency: String
 
-    /// The price formatted for display in the current locale, e.g. "$3.99".
-    ///
-    /// Computed locally: RevenueCat's own `formatted` property does not exist on the oldest
-    /// RevenueCat this package supports (5.25.3).
-    public var formatted: String {
-        formatted(locale: .current)
-    }
-
-    func formatted(locale: Locale) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .currency
-        formatter.currencyCode = currency
-        formatter.locale = locale
-        return formatter.string(from: NSNumber(value: amount)) ?? "\(amount) \(currency)"
-    }
+    /// The price formatted for display, e.g. "$3.99", exactly as RevenueCat formats it.
+    public let formatted: String
 
     init(_ price: RevenueCat.ProductPaidPrice) {
         amount = price.amount
         currency = price.currency
+        formatted = price.formatted
     }
 }
 
