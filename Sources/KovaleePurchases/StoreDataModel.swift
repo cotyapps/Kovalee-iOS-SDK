@@ -4,7 +4,7 @@ import RevenueCat
 
 // swiftlint:disable file_length
 /// Errors thrown by the purchase APIs before a request reaches the store.
-public enum PurchaseError: Error, Sendable {
+public enum KPurchaseError: Error, Sendable {
     /// The Kovalee SDK is not initialized.
     case initializationProblem
 

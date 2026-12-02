@@ -29,12 +29,12 @@ public extension Kovalee {
     ///    - created: returns true if the user has been created
     static func setRevenueCatUserId(userId: String) async throws -> (info: KCustomerInfo, created: Bool) {
         guard let manager = shared.kovaleeManager else {
-            throw PurchaseError.initializationProblem
+            throw KPurchaseError.initializationProblem
         }
         guard
             let customerInfo = try await manager.setRevenueCatUserId(userId: userId) as? (KCustomerInfo, created: Bool)
         else {
-            throw PurchaseError.rcNotYetInitialized
+            throw KPurchaseError.customerInfoUnavailable
         }
         return customerInfo
     }
@@ -74,10 +74,10 @@ public extension Kovalee {
     ///    - customerInfo: customer information
     static func logoutRevenueCatUser() async throws -> KCustomerInfo {
         guard let manager = shared.kovaleeManager else {
-            throw PurchaseError.initializationProblem
+            throw KPurchaseError.initializationProblem
         }
         guard let customerInfo = try await manager.logoutRevenueCatUser() as? KCustomerInfo else {
-            throw PurchaseError.rcNotYetInitialized
+            throw KPurchaseError.customerInfoUnavailable
         }
 
         return customerInfo
@@ -144,10 +144,10 @@ public extension Kovalee {
     /// - Parameters:
     ///    - fetchPolicy: how fresh the returned customer info must be
     /// - Returns: current customer information
-    /// - Throws: if the SDK is not initialized, or if no customer info could be produced. States
-    ///   where ``customerInfo()`` returns `nil` surface here as errors, since the result is
-    ///   non-optional. For ``KCustomerInfoFetchPolicy/fetchCurrent``, also throws when the fetch
-    ///   fails — a failed forced fetch never falls back to cached data.
+    /// - Throws: ``KPurchaseError`` if the SDK or RevenueCat is not ready, or if no customer info
+    ///   could be produced. States where ``customerInfo()`` returns `nil` surface here as errors,
+    ///   since the result is non-optional. For ``KCustomerInfoFetchPolicy/fetchCurrent``, also
+    ///   throws when the fetch fails — a failed forced fetch never falls back to cached data.
     ///
     /// - Note: ``KCustomerInfoFetchPolicy/cachedOrFetched`` throws `KovaleeError.userAlreadyInBundle`
     ///   for users in a Kovalee bundle, exactly like ``customerInfo()``.
@@ -155,12 +155,9 @@ public extension Kovalee {
     ///   returns the store's view of the customer regardless of bundle membership. Unlike the
     ///   cached path, it does not update the `premium` user property. When the fetched info
     ///   differs from RevenueCat's cache, the purchase delegate's `didReceiveUpdate` is called.
-    ///
-    /// - Throws: ``PurchaseError`` when the SDK or RevenueCat is not ready, or when no customer
-    ///   info is produced.
     static func customerInfo(fetchPolicy: KCustomerInfoFetchPolicy) async throws -> KCustomerInfo {
         guard shared.kovaleeManager != nil else {
-            throw PurchaseError.initializationProblem
+            throw KPurchaseError.initializationProblem
         }
 
         switch fetchPolicy {
@@ -168,13 +165,13 @@ public extension Kovalee {
             // Same call as the no-argument `customerInfo()`; the one contract difference at this
             // signature is that a `nil` result becomes an error, because the return is non-optional.
             guard let info = try await Self.customerInfo() else {
-                throw PurchaseError.customerInfoUnavailable
+                throw KPurchaseError.customerInfoUnavailable
             }
             return info
 
         case .fetchCurrent:
             guard Purchases.isConfigured else {
-                throw PurchaseError.rcNotYetInitialized
+                throw KPurchaseError.rcNotYetInitialized
             }
             // Deliberately no `setIsUserPremium` mirror. The manager only mirrors
             // premium status for non-bundle users (its bundle check isn't readable from here),
@@ -428,10 +425,10 @@ public extension Kovalee {
     /// - Returns: the placement-targeted offering, or `nil` if none applies
     static func fetchCurrentOffering(forPlacement placement: String) async throws -> KOffering? {
         guard shared.kovaleeManager != nil else {
-            throw PurchaseError.initializationProblem
+            throw KPurchaseError.initializationProblem
         }
         guard Purchases.isConfigured else {
-            throw PurchaseError.rcNotYetInitialized
+            throw KPurchaseError.rcNotYetInitialized
         }
 
         KLogger.debug("🛍️ Fetching current offering for placement \"\(placement)\"...")
@@ -650,7 +647,7 @@ public extension Kovalee {
         email: String
     ) async throws -> Bool {
         guard let manager = shared.kovaleeManager else {
-            throw PurchaseError.initializationProblem
+            throw KPurchaseError.initializationProblem
         }
         return try await manager.isUserInBundle(email: email)
     }
