@@ -20,6 +20,12 @@ actor FirebaseWrapperImpl: RemoteConfigurationManager, Manager {
     // single shared Task so concurrent callers all observe the same outcome.
     private var inFlightFetch: InFlightFetch?
     private var fetchGeneration: Int = 0
+    private var lastFinishedFetch: FinishedFetch?
+
+    // A caller that gets an empty value retries shortly after (the framework's
+    // abTestValue waits 300 ms). A fetch started this soon after the previous one
+    // ended is treated as that retry and shares the previous deadline.
+    private static let retryWindow: TimeInterval = 1
 
     // Timeout the app asked for with setFetchTimeout. Firebase's own `fetchTimeout`
     // only bounds the Remote Config HTTP request: the Installations token it needs
@@ -103,10 +109,10 @@ actor FirebaseWrapperImpl: RemoteConfigurationManager, Manager {
                 return
             }
 
-            // The deadline is counted from the start of the fetch, not from this call.
-            // A caller that retries after the deadline joins the same fetch and returns
-            // at once instead of waiting a second full timeout.
-            let remaining = timeout - (ProcessInfo.processInfo.systemUptime - fetch.startedAt)
+            // The deadline is counted from `deadlineStart`, not from this call. A caller
+            // that retries after the deadline returns at once instead of waiting a
+            // second full timeout, whether the first fetch is still running or has ended.
+            let remaining = timeout - (ProcessInfo.processInfo.systemUptime - fetch.deadlineStart)
             guard remaining > 0 else {
                 KLogger.debug("🛰️ Remote config fetch still running past its \(timeout)s deadline, not waiting")
                 return
@@ -119,7 +125,12 @@ actor FirebaseWrapperImpl: RemoteConfigurationManager, Manager {
 
     private struct InFlightFetch {
         let task: Task<Void, Never>
-        let startedAt: TimeInterval
+        let deadlineStart: TimeInterval
+    }
+
+    private struct FinishedFetch {
+        let deadlineStart: TimeInterval
+        let finishedAt: TimeInterval
     }
 
     #if canImport(FirebaseRemoteConfig)
@@ -130,16 +141,36 @@ actor FirebaseWrapperImpl: RemoteConfigurationManager, Manager {
             await Self.performFetchAndActivate()
             await self?.fetchFinished(generation: generation)
         }
-        let fetch = InFlightFetch(task: task, startedAt: ProcessInfo.processInfo.systemUptime)
+        let fetch = InFlightFetch(task: task, deadlineStart: deadlineStart(now: ProcessInfo.processInfo.systemUptime))
         inFlightFetch = fetch
         return fetch
     }
 
+    /// A retry keeps the deadline of the fetch it follows; anything else starts a new one.
+    private func deadlineStart(now: TimeInterval) -> TimeInterval {
+        guard
+            let timeout = fetchTimeout.get(),
+            let last = lastFinishedFetch,
+            now - last.finishedAt < Self.retryWindow,
+            // Bounds the chain, so callers polling in a loop get a fresh deadline again.
+            now < last.deadlineStart + timeout + Self.retryWindow
+        else {
+            return now
+        }
+        return last.deadlineStart
+    }
+
     // The fetch can outlive every caller that waited on it, so it clears itself.
     private func fetchFinished(generation: Int) {
-        guard generation == fetchGeneration else { return }
+        guard generation == fetchGeneration, let fetch = inFlightFetch else { return }
+        lastFinishedFetch = FinishedFetch(
+            deadlineStart: fetch.deadlineStart,
+            finishedAt: ProcessInfo.processInfo.systemUptime
+        )
         inFlightFetch = nil
     }
+
+    private static let longestWait: TimeInterval = 24 * 60 * 60
 
     /// Waits for `task`, but no longer than `seconds`. The task is never cancelled.
     /// - Returns: `true` when the task finished in time.
@@ -147,7 +178,9 @@ actor FirebaseWrapperImpl: RemoteConfigurationManager, Manager {
         await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
             let once = ResumeOnce(continuation)
             let timer = Task {
-                try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+                // Capped so a huge but finite timeout can't overflow the UInt64 conversion.
+                let nanoseconds = UInt64(min(seconds, Self.longestWait) * 1_000_000_000)
+                try? await Task.sleep(nanoseconds: nanoseconds)
                 once.resume(returning: false)
             }
             Task {
