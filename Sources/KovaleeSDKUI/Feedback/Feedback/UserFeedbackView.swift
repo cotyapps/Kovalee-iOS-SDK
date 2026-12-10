@@ -23,45 +23,18 @@ public struct UserFeedbackView: View {
 
     public var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
-                Spacer()
-                if !text.imageName.isEmpty {
-                    Image(text.imageName)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: 136, height: 136)
-                        .clipShape(Circle())
+            GeometryReader { proxy in
+                ScrollView {
+                    introContent
+                        // Keeps the content centered while it fits, and lets it
+                        // scroll once it is taller than the screen.
+                        .frame(maxWidth: .infinity, minHeight: proxy.size.height)
                 }
-
-                Text(text.title)
-                    .font(.system(size: 28, weight: .bold))
-                    .multilineTextAlignment(.center)
-                    .foregroundColor(style.primaryColor)
-                    .frame(maxWidth: .infinity, alignment: .top)
-
-                Text(text.introText)
-                    .font(.system(size: 17))
-                    .multilineTextAlignment(.center)
-                    .foregroundColor(style.secondaryColor)
-                    .frame(maxWidth: .infinity, alignment: .top)
-
-                Spacer()
-
-                ActionButton(
-                    text: text.cta,
-                    symbol: style.symbol, style: style,
-                    isDisabled: false,
-                    onSubmitAction: onSubmitAction
-                )
-                if let secondaryButton = configuration.secondaryButton {
-                    Button(action: secondaryButton.action) {
-                        Text(secondaryButton.text)
-                            .foregroundStyle(style.secondaryColor)
-                            .font(.system(size: 15))
-                    }
-                }
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .padding(16)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                bottomButtons
+            }
             .background(style.backgroundColor)
             .toolbar {
                 if showBackButton {
@@ -82,6 +55,57 @@ public struct UserFeedbackView: View {
             }
         }
         .tint(style.primaryColor)
+    }
+}
+
+@available(iOS 17, *)
+private extension UserFeedbackView {
+    var introContent: some View {
+        VStack(spacing: 16) {
+            if !text.imageName.isEmpty {
+                Image(text.imageName)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: 136, height: 136)
+                    .clipShape(Circle())
+            }
+
+            Text(text.title)
+                .font(.system(size: 28, weight: .bold))
+                .multilineTextAlignment(.center)
+                .foregroundColor(style.primaryColor)
+                .frame(maxWidth: .infinity, alignment: .top)
+
+            Text(text.introText)
+                .font(.system(size: 17))
+                .multilineTextAlignment(.center)
+                .foregroundColor(style.secondaryColor)
+                .frame(maxWidth: .infinity, alignment: .top)
+        }
+        .padding([.horizontal, .top], 16)
+    }
+
+    /// Pinned below the scrolling content so the call to action is always reachable.
+    var bottomButtons: some View {
+        VStack(spacing: 16) {
+            ActionButton(
+                text: text.cta,
+                symbol: style.symbol, style: style,
+                isDisabled: false,
+                onSubmitAction: onSubmitAction
+            )
+            if let secondaryButton = configuration.secondaryButton {
+                Button(action: secondaryButton.action) {
+                    Text(secondaryButton.text)
+                        .foregroundStyle(style.secondaryColor)
+                        .font(.system(size: 15))
+                }
+            }
+        }
+        // The top padding is part of the bar, so scrolled text is cut off cleanly
+        // above the button instead of touching it.
+        .padding(16)
+        .background(style.backgroundColor)
     }
 }
 
