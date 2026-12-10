@@ -65,6 +65,13 @@ KovaleeUI.configuration.featureFeedbackText = FeatureFeedbackText(
 )
 ```
 
+The SDK localizes its feedback and post-purchase controls in the app’s language. Supply app-specific copy, such as survey choices, in that language too. Omit a button label to use the SDK translation. The founder title, introduction and thank-you message also have localized defaults. Pass an empty string to intentionally omit any of those messages.
+
+| Flow | Optional button labels |
+| --- | --- |
+| Founder | `cta`, `submitButtonLabel`, `closeButtonLabel` (VoiceOver), `successButtonLabel`, `retryButtonLabel`, `cancelButtonLabel` |
+| Features | `nextButtonLabel`, `sendButtonLabel`, `closeButtonLabel`, `retryButtonLabel`, `cancelButtonLabel` |
+
 > **Firebase** — the `writeToSheet` / `sendForm` callables resolve on the default Firebase app, matching the region the rest of the app's Firebase is configured for.
 
 ---
@@ -174,13 +181,7 @@ Task {
         buttonCornerRadius: config.style.buttonCornerRadius,
         appIcon: config.appIcon,
         choices: config.choices,
-        choicesTitle: config.text.choicesTitle,
-        choicesSubtitle: config.text.choicesSubtitle,
-        notesTitle: config.text.notesTitle,
-        notesSubtitle: config.text.notesSubtitle,
-        notesPlaceholder: config.text.notesPlaceholder,
-        confirmationTitle: config.text.confirmationTitle,
-        confirmationMessage: config.text.confirmationMessage,
+        text: config.text,
         feedbackMetadata: config.metadata,
         onComplete: { [weak self] in self?.dismiss(animated: true) }
     )

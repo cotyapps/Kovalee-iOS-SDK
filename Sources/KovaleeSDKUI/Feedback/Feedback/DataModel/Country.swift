@@ -15,6 +15,15 @@ struct Country {
         }
     }
 
+    static func localizedCountries(in locale: Locale) -> [Country] {
+        let isEnglish = locale.language.languageCode == .english
+        let comparator = String.Comparator(options: String.Comparator(.localizedStandard).options, locale: locale)
+        return supportedCountries.map { country in
+            guard !isEnglish, let name = locale.localizedString(forRegionCode: country.code) else { return country }
+            return Country(name: name, code: country.code, flag: country.flag, phoneCode: country.phoneCode)
+        }.sorted { comparator.compare($0.name, $1.name) == .orderedAscending }
+    }
+
     static func local() -> Country? {
         let locale = Locale.current
         guard

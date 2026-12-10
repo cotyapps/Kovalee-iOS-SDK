@@ -3,6 +3,7 @@ import SwiftUI
 
 @available(iOS 17, *)
 struct FeedbackConfirmationView: View {
+    @Environment(\.locale) private var locale
     @Environment(FeedbackFormViewModel.self) private var viewModel
 
     var body: some View {
@@ -17,11 +18,11 @@ struct FeedbackConfirmationView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 24))
 
                 VStack(spacing: 12) {
-                    Text(viewModel.confirmationTitle)
+                    Text(viewModel.text.confirmationTitle)
                         .font(.system(size: 34, weight: .bold))
                         .foregroundColor(viewModel.primaryColor)
 
-                    Text(viewModel.confirmationMessage)
+                    Text(viewModel.text.confirmationMessage)
                         .font(.system(size: 17, weight: .regular))
                         .foregroundColor(viewModel.secondaryColor)
                         .multilineTextAlignment(.center)
@@ -32,7 +33,7 @@ struct FeedbackConfirmationView: View {
             Spacer()
 
             Button(action: viewModel.onComplete) {
-                Text(LocalizedStrings.featuresConfirmationButton)
+                Text(viewModel.text.closeButtonLabel ?? LocalizedStrings.featuresConfirmationButton.resolved(in: locale))
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundColor(viewModel.ctaColor.isLight ? .black : .white)
                     .frame(maxWidth: .infinity)

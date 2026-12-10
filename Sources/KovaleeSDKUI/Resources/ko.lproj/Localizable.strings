@@ -1,0 +1,16 @@
+/* SubscriptionUpsell, post-purchase "Lifetime unlocked" confirmation step */
+"Lifetime unlocked" = "평생 이용 권한이 열렸습니다";
+"Your lifetime access is now active." = "이제 평생 이용할 수 있습니다.";
+"OK" = "확인";
+
+/* SubscriptionUpsell, post-purchase "cancel auto-renewal" prompt step */
+"One last step" = "마지막 단계";
+"Turn off auto-renewal on your existing subscription so the App Store doesn't charge you again." = "App Store에서 요금이 다시 청구되지 않도록 기존 구독의 자동 갱신을 꺼 주세요.";
+"Open subscription settings" = "구독 설정 열기";
+"I'll do it later" = "나중에 하기";
+
+/* SubscriptionUpsell, error shown when no window scene is available to host the manage-subscriptions sheet */
+"No active window scene." = "활성 윈도우가 없습니다.";
+
+/* SubscriptionUpsell, VoiceOver label for the paywall close (X) button */
+"Close" = "닫기";

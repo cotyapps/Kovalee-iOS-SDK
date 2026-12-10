@@ -1,0 +1,16 @@
+/* SubscriptionUpsell, post-purchase "Lifetime unlocked" confirmation step */
+"Lifetime unlocked" = "Doživotní přístup odemčen";
+"Your lifetime access is now active." = "Váš doživotní přístup je nyní aktivní.";
+"OK" = "OK";
+
+/* SubscriptionUpsell, post-purchase "cancel auto-renewal" prompt step */
+"One last step" = "Poslední krok";
+"Turn off auto-renewal on your existing subscription so the App Store doesn't charge you again." = "Vypněte automatické obnovení stávajícího předplatného, aby vám App Store znovu nestrhl platbu.";
+"Open subscription settings" = "Otevřít nastavení předplatného";
+"I'll do it later" = "Udělám to později";
+
+/* SubscriptionUpsell, error shown when no window scene is available to host the manage-subscriptions sheet */
+"No active window scene." = "Žádné aktivní okno.";
+
+/* SubscriptionUpsell, VoiceOver label for the paywall close (X) button */
+"Close" = "Zavřít";

@@ -1,0 +1,16 @@
+/* SubscriptionUpsell, post-purchase "Lifetime unlocked" confirmation step */
+"Lifetime unlocked" = "נפתחה גישה לכל החיים";
+"Your lifetime access is now active." = "הגישה שלך לכל החיים פעילה כעת.";
+"OK" = "אישור";
+
+/* SubscriptionUpsell, post-purchase "cancel auto-renewal" prompt step */
+"One last step" = "רק עוד שלב אחד";
+"Turn off auto-renewal on your existing subscription so the App Store doesn't charge you again." = "כדי להימנע מחיוב נוסף ב-App Store, יש לכבות את החידוש האוטומטי של המינוי הקיים.";
+"Open subscription settings" = "פתיחת הגדרות המינוי";
+"I'll do it later" = "אעשה זאת מאוחר יותר";
+
+/* SubscriptionUpsell, error shown when no window scene is available to host the manage-subscriptions sheet */
+"No active window scene." = "אין חלון פעיל.";
+
+/* SubscriptionUpsell, VoiceOver label for the paywall close (X) button */
+"Close" = "סגירה";

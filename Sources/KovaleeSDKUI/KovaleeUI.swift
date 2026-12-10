@@ -26,12 +26,12 @@ public enum KovaleeUI {
         public var appIcon: Image = Image(systemName: "app.fill")
         /// Choices presented in the feature-survey step.
         public var feedbackChoices: [String] = []
-        /// Copy for the founder-feedback sheet. Defaults to ``FeedbackText/preview``.
-        public var founderFeedbackText: FeedbackText = .preview
+        /// Copy for the founder-feedback sheet. Omitted copy uses the SDK localization.
+        public var founderFeedbackText = FeedbackText()
         /// Styling for the feedback sheets and the subscription-upsell
         /// post-purchase screens. Defaults to ``KovaleeUIStyle/default``.
         public var style: KovaleeUIStyle = .default
-        /// Copy for the feature-survey sheet. Defaults to ``FeatureFeedbackText/preview``.
+        /// Set this copy before presenting the feature survey.
         public var featureFeedbackText: FeatureFeedbackText?
     }
 }

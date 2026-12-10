@@ -1,0 +1,16 @@
+/* SubscriptionUpsell, post-purchase "Lifetime unlocked" confirmation step */
+"Lifetime unlocked" = "Accesul pe viață a fost deblocat";
+"Your lifetime access is now active." = "Accesul tău pe viață este acum activ.";
+"OK" = "OK";
+
+/* SubscriptionUpsell, post-purchase "cancel auto-renewal" prompt step */
+"One last step" = "Un ultim pas";
+"Turn off auto-renewal on your existing subscription so the App Store doesn't charge you again." = "Dezactivează reînnoirea automată a abonamentului actual pentru ca App Store să nu te taxeze din nou.";
+"Open subscription settings" = "Deschide configurările abonamentului";
+"I'll do it later" = "Mai târziu";
+
+/* SubscriptionUpsell, error shown when no window scene is available to host the manage-subscriptions sheet */
+"No active window scene." = "Nicio fereastră activă.";
+
+/* SubscriptionUpsell, VoiceOver label for the paywall close (X) button */
+"Close" = "Închide";

@@ -1,0 +1,16 @@
+/* SubscriptionUpsell, post-purchase "Lifetime unlocked" confirmation step */
+"Lifetime unlocked" = "Өмір бойы пайдалану мүмкіндігі ашылды";
+"Your lifetime access is now active." = "Енді қолданбаны өмір бойы пайдалана аласыз.";
+"OK" = "Жарайды";
+
+/* SubscriptionUpsell, post-purchase "cancel auto-renewal" prompt step */
+"One last step" = "Соңғы қадам";
+"Turn off auto-renewal on your existing subscription so the App Store doesn't charge you again." = "App Store қайтадан ақы алмауы үшін қолданыстағы жазылымның автоматты түрде ұзартылуын өшіріңіз.";
+"Open subscription settings" = "Жазылым параметрлерін ашу";
+"I'll do it later" = "Кейін жасаймын";
+
+/* SubscriptionUpsell, error shown when no window scene is available to host the manage-subscriptions sheet */
+"No active window scene." = "Белсенді терезе жоқ.";
+
+/* SubscriptionUpsell, VoiceOver label for the paywall close (X) button */
+"Close" = "Жабу";

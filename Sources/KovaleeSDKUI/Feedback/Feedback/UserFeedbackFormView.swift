@@ -5,6 +5,7 @@ import SwiftUI
 
 @available(iOS 17, *)
 public struct UserFeedbackFormView: View {
+	@Environment(\.locale) private var locale
 	@Environment(\.dismiss) var dismiss
 
 	private enum ViewState {
@@ -36,7 +37,7 @@ public struct UserFeedbackFormView: View {
 	}
 	
 	private var text: FeedbackText {
-		configuration.feedbackText
+		configuration.feedbackText.localized(in: locale)
 	}
 	
 	private var isEmailValid: Bool {
@@ -75,23 +76,23 @@ public struct UserFeedbackFormView: View {
 		VStack {
 			ScrollView {
 				VStack(alignment: .leading, spacing: 16) {
-					Text(LocalizedStrings.feedbackTitle)
+					Text(LocalizedStrings.feedbackTitle.resolved(in: locale))
                         .font(.system(size: 20, weight: .bold))
 						.foregroundColor(style.primaryColor)
 
-					FormField(title: LocalizedStrings.emailTitle, style: style) {
+					FormField(title: LocalizedStrings.emailTitle.resolved(in: locale), style: style) {
 						CustomTextField(
 							text: $email,
 							focusState: $focusedField,
 							focusValue: .email,
-							placeholder: LocalizedStrings.emailPlaceholder,
+							placeholder: LocalizedStrings.emailPlaceholder.resolved(in: locale),
 							style: style,
 							keyboardType: .emailAddress,
 							autocapitalization: .none
 						)
 					}
 
-					FormField(title: LocalizedStrings.phoneTitle, style: style) {
+					FormField(title: LocalizedStrings.phoneTitle.resolved(in: locale), style: style) {
 						HStack(spacing: 12) {
 							CountryPicker(
 								selectedCountryCode: $selectedCountryCode,
@@ -102,7 +103,7 @@ public struct UserFeedbackFormView: View {
 								text: $phoneNumber,
 								focusState: $focusedField,
 								focusValue: .phoneNumber,
-								placeholder: LocalizedStrings.phonePlaceholder,
+								placeholder: LocalizedStrings.phonePlaceholder.resolved(in: locale),
 								style: style,
 								keyboardType: .phonePad,
 								autocapitalization: .none
@@ -110,12 +111,12 @@ public struct UserFeedbackFormView: View {
 						}
 					}
 
-					FormField(title: LocalizedStrings.messageTitle, style: style) {
+					FormField(title: LocalizedStrings.messageTitle.resolved(in: locale), style: style) {
 						CustomTextEditor(
 							text: $feedback,
 							focusState: $focusedField,
 							focusValue: .feedback,
-							placeholder: LocalizedStrings.messagePlaceholder,
+							placeholder: LocalizedStrings.messagePlaceholder.resolved(in: locale),
 							style: style,
 							minHeight: 120
 						)
@@ -128,7 +129,7 @@ public struct UserFeedbackFormView: View {
 			#endif
 			
 			ActionButton(
-				text: LocalizedStrings.submitButton,
+				text: text.submitButtonLabel ?? LocalizedStrings.submitButton.resolved(in: locale),
 				style: style,
 				isDisabled: email.isEmpty || !isEmailValid || feedback.isEmpty || state == .sending,
 				onSubmitAction: onSubmitAction
@@ -144,23 +145,23 @@ public struct UserFeedbackFormView: View {
 				LoadingOverlay(style: style)
 			}
 		}
-		.alert(LocalizedStrings.successTitle, isPresented: isShowingSuccess) {
-			Button(LocalizedStrings.successButton) {
+		.alert(LocalizedStrings.successTitle.resolved(in: locale), isPresented: isShowingSuccess) {
+			Button(text.successButtonLabel ?? LocalizedStrings.successButton.resolved(in: locale)) {
 				state = .idle
 				onCompletion?() ?? dismiss()
 			}
 		} message: {
 			Text(text.successText)
 		}
-		.alert(LocalizedStrings.errorTitle, isPresented: isShowingError) {
-			Button(LocalizedStrings.errorRetryButton) {
+		.alert(LocalizedStrings.errorTitle.resolved(in: locale), isPresented: isShowingError) {
+			Button(text.retryButtonLabel ?? LocalizedStrings.errorRetryButton.resolved(in: locale)) {
 				onSubmitAction()
 			}
-			Button(LocalizedStrings.errorCancelButton, role: .cancel) {
+			Button(text.cancelButtonLabel ?? LocalizedStrings.errorCancelButton.resolved(in: locale), role: .cancel) {
 				state = .idle
 			}
 		} message: {
-			Text(LocalizedStrings.errorMessage)
+			Text(LocalizedStrings.errorMessage.resolved(in: locale))
 		}
 	}
 }
@@ -200,6 +201,7 @@ extension UserFeedbackFormView {
 
 @available(iOS 17, *)
 private struct LoadingOverlay: View {
+    @Environment(\.locale) private var locale
 	let style: KovaleeUIStyle
 	
 	var body: some View {
@@ -211,7 +213,7 @@ private struct LoadingOverlay: View {
 					.progressViewStyle(CircularProgressViewStyle(tint: style.secondaryColor))
 					.scaleEffect(1.5)
 				
-				Text(LocalizedStrings.sendingMessage)
+				Text(LocalizedStrings.sendingMessage.resolved(in: locale))
 					.font(.headline)
 					.foregroundColor(style.secondaryColor)
 			}

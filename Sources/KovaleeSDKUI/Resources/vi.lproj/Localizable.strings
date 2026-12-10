@@ -1,0 +1,16 @@
+/* SubscriptionUpsell, post-purchase "Lifetime unlocked" confirmation step */
+"Lifetime unlocked" = "Đã mở khóa quyền truy cập trọn đời";
+"Your lifetime access is now active." = "Quyền truy cập trọn đời của bạn hiện đã có hiệu lực.";
+"OK" = "OK";
+
+/* SubscriptionUpsell, post-purchase "cancel auto-renewal" prompt step */
+"One last step" = "Còn một bước cuối";
+"Turn off auto-renewal on your existing subscription so the App Store doesn't charge you again." = "Hãy tắt tính năng tự động gia hạn của gói đăng ký hiện tại để App Store không tính phí bạn lần nữa.";
+"Open subscription settings" = "Mở cài đặt gói đăng ký";
+"I'll do it later" = "Để sau";
+
+/* SubscriptionUpsell, error shown when no window scene is available to host the manage-subscriptions sheet */
+"No active window scene." = "Không có cửa sổ nào đang hoạt động.";
+
+/* SubscriptionUpsell, VoiceOver label for the paywall close (X) button */
+"Close" = "Đóng";

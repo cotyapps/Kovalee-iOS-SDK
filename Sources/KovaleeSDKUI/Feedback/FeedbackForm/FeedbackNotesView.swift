@@ -4,6 +4,7 @@ import SwiftUI
 
 @available(iOS 17, *)
 struct FeedbackNotesView: View {
+    @Environment(\.locale) private var locale
     @Environment(FeedbackFormViewModel.self) private var viewModel
 
     @FocusState private var isTextFieldFocused: Bool
@@ -26,7 +27,7 @@ struct FeedbackNotesView: View {
             header
 
             VStack(alignment: .leading, spacing: 8) {
-                Text(LocalizedStrings.featuresNotesFieldLabel)
+                Text(LocalizedStrings.featuresNotesFieldLabel.resolved(in: locale))
                     .font(.system(size: 15, weight: .medium))
                     .foregroundColor(viewModel.primaryColor)
                     .padding(.horizontal, 20)
@@ -52,15 +53,15 @@ struct FeedbackNotesView: View {
                 )
             }
         }
-        .alert(LocalizedStrings.errorTitle, isPresented: isShowingError) {
-            Button(LocalizedStrings.errorRetryButton) {
+        .alert(LocalizedStrings.errorTitle.resolved(in: locale), isPresented: isShowingError) {
+            Button(viewModel.text.retryButtonLabel ?? LocalizedStrings.errorRetryButton.resolved(in: locale)) {
                 action()
             }
-            Button(LocalizedStrings.errorCancelButton, role: .cancel) {
+            Button(viewModel.text.cancelButtonLabel ?? LocalizedStrings.errorCancelButton.resolved(in: locale), role: .cancel) {
                 state = .idle
             }
         } message: {
-            Text(LocalizedStrings.errorMessage)
+            Text(LocalizedStrings.errorMessage.resolved(in: locale))
         }
     }
 
@@ -72,7 +73,7 @@ struct FeedbackNotesView: View {
                 state = .sending
             }
             let userFeedback = UserForm(
-                question: viewModel.choicesTitle,
+                question: viewModel.text.choicesTitle,
                 feedback: viewModel.notes,
                 selectedChoices: Array(viewModel.selectedChoices)
             )
@@ -102,11 +103,11 @@ extension FeedbackNotesView {
 
     var header: some View {
         VStack(alignment: .center, spacing: 12) {
-            Text(viewModel.notesTitle)
+            Text(viewModel.text.notesTitle)
                 .font(.system(size: 34, weight: .bold))
                 .foregroundColor(viewModel.primaryColor)
                 .padding(.top, 32)
-            Text(viewModel.notesSubtitle)
+            Text(viewModel.text.notesSubtitle)
                 .font(.system(size: 15, weight: .regular))
                 .foregroundColor(viewModel.secondaryColor)
         }
@@ -131,7 +132,7 @@ extension FeedbackNotesView {
             .focused($isTextFieldFocused)
 
             if viewModel.notes.isEmpty {
-                Text(viewModel.notesPlaceholder)
+                Text(viewModel.text.notesPlaceholder)
                     .font(.system(size: 17))
                     .foregroundColor(viewModel.secondaryColor.opacity(0.6))
                     .padding(12)
@@ -148,7 +149,7 @@ extension FeedbackNotesView {
 
     var actionButton: some View {
         Button(action: action) {
-            Text(LocalizedStrings.featuresNotesButton)
+            Text(viewModel.text.sendButtonLabel ?? LocalizedStrings.featuresNotesButton.resolved(in: locale))
                 .font(.headline.bold())
                 .foregroundColor(viewModel.ctaColor.isLight ? .black : .white)
                 .frame(maxWidth: .infinity)

@@ -10,6 +10,11 @@ public struct FeatureFeedbackText: Sendable {
     public var notesPlaceholder: String
     public var confirmationTitle: String
     public var confirmationMessage: String
+    public var nextButtonLabel: String?
+    public var sendButtonLabel: String?
+    public var closeButtonLabel: String?
+    public var retryButtonLabel: String?
+    public var cancelButtonLabel: String?
 
     public init(
         choicesTitle: String,
@@ -18,7 +23,12 @@ public struct FeatureFeedbackText: Sendable {
         notesSubtitle: String,
         notesPlaceholder: String,
         confirmationTitle: String,
-        confirmationMessage: String
+        confirmationMessage: String,
+        nextButtonLabel: String? = nil,
+        sendButtonLabel: String? = nil,
+        closeButtonLabel: String? = nil,
+        retryButtonLabel: String? = nil,
+        cancelButtonLabel: String? = nil
     ) {
         self.choicesTitle = choicesTitle
         self.choicesSubtitle = choicesSubtitle
@@ -27,6 +37,11 @@ public struct FeatureFeedbackText: Sendable {
         self.notesPlaceholder = notesPlaceholder
         self.confirmationTitle = confirmationTitle
         self.confirmationMessage = confirmationMessage
+        self.nextButtonLabel = nextButtonLabel
+        self.sendButtonLabel = sendButtonLabel
+        self.closeButtonLabel = closeButtonLabel
+        self.retryButtonLabel = retryButtonLabel
+        self.cancelButtonLabel = cancelButtonLabel
     }
 }
 

@@ -1,0 +1,16 @@
+/* SubscriptionUpsell, post-purchase "Lifetime unlocked" confirmation step */
+"Lifetime unlocked" = "Відкрито довічний доступ";
+"Your lifetime access is now active." = "Ваш довічний доступ уже активний.";
+"OK" = "OK";
+
+/* SubscriptionUpsell, post-purchase "cancel auto-renewal" prompt step */
+"One last step" = "Останній крок";
+"Turn off auto-renewal on your existing subscription so the App Store doesn't charge you again." = "Вимкніть автоматичне поновлення поточної підписки, щоб App Store знову не стягнув з вас плату.";
+"Open subscription settings" = "Відкрити параметри підписки";
+"I'll do it later" = "Зроблю це пізніше";
+
+/* SubscriptionUpsell, error shown when no window scene is available to host the manage-subscriptions sheet */
+"No active window scene." = "Немає активного вікна.";
+
+/* SubscriptionUpsell, VoiceOver label for the paywall close (X) button */
+"Close" = "Закрити";

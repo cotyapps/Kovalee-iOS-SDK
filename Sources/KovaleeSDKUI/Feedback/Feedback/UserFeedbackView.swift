@@ -3,6 +3,7 @@ import SwiftUI
 
 @available(iOS 17, *)
 public struct UserFeedbackView: View {
+    @Environment(\.locale) private var locale
     @Environment(\.dismiss) var dismiss
     @State private var showFeedbackForm = false
 
@@ -13,7 +14,7 @@ public struct UserFeedbackView: View {
     }
 
     private var text: FeedbackText {
-        configuration.feedbackText
+        configuration.feedbackText.localized(in: locale)
     }
 
     public init(configuration: UserFeedbackConfiguration, showBackButton: Bool = false) {
@@ -43,7 +44,7 @@ public struct UserFeedbackView: View {
                             Image(systemName: "xmark")
                                 .foregroundStyle(style.secondaryColor)
                         }
-                        .accessibilityLabel(LocalizedStrings.closeButton)
+                        .accessibilityLabel(text.closeButtonLabel ?? LocalizedStrings.closeButton.resolved(in: locale))
                     }
                 }
             }
