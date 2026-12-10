@@ -3,6 +3,7 @@ import SwiftUI
 
 @available(iOS 17, *)
 public struct FeedbackFormView: View {
+    @Environment(\.locale) private var locale
     private let buttonCornerRadius: CGFloat
     @State private var viewModel: FeedbackFormViewModel
 
@@ -121,7 +122,7 @@ public struct FeedbackFormView: View {
                         titleFont: .system(size: 30, weight: .bold),
                         subtitleFont: .system(size: 16, weight: .regular),
                         buttonFont: .headline.bold(),
-                        buttonTitle: viewModel.text.nextButtonLabel ?? LocalizedStrings.featuresChoicesButton,
+                        buttonTitle: viewModel.text.nextButtonLabel ?? LocalizedStrings.featuresChoicesButton.resolved(in: locale),
                         buttonCornerRadius: buttonCornerRadius,
                         onSubmit: { selected in
                             viewModel.selectedChoices = Set(selected)

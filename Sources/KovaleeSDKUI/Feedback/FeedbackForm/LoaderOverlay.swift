@@ -3,6 +3,7 @@ import SwiftUI
 
 @available(iOS 17, *)
 struct LoaderOverlay: View {
+    @Environment(\.locale) private var locale
     let primaryColor: Color
     let backgroundColor: Color
 
@@ -14,7 +15,7 @@ struct LoaderOverlay: View {
                     .progressViewStyle(CircularProgressViewStyle(tint: primaryColor))
                     .scaleEffect(1.5)
 
-                Text(LocalizedStrings.sendingMessage)
+                Text(LocalizedStrings.sendingMessage.resolved(in: locale))
                     .font(.headline)
                     .foregroundColor(primaryColor)
             }

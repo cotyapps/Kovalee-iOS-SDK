@@ -4,6 +4,7 @@ import SwiftUI
 
 @available(iOS 17, *)
 struct FeedbackNotesView: View {
+    @Environment(\.locale) private var locale
     @Environment(FeedbackFormViewModel.self) private var viewModel
 
     @FocusState private var isTextFieldFocused: Bool
@@ -26,7 +27,7 @@ struct FeedbackNotesView: View {
             header
 
             VStack(alignment: .leading, spacing: 8) {
-                Text(LocalizedStrings.featuresNotesFieldLabel)
+                Text(LocalizedStrings.featuresNotesFieldLabel.resolved(in: locale))
                     .font(.system(size: 15, weight: .medium))
                     .foregroundColor(viewModel.primaryColor)
                     .padding(.horizontal, 20)
@@ -52,15 +53,15 @@ struct FeedbackNotesView: View {
                 )
             }
         }
-        .alert(LocalizedStrings.errorTitle, isPresented: isShowingError) {
-            Button(viewModel.text.retryButtonLabel ?? LocalizedStrings.errorRetryButton) {
+        .alert(LocalizedStrings.errorTitle.resolved(in: locale), isPresented: isShowingError) {
+            Button(viewModel.text.retryButtonLabel ?? LocalizedStrings.errorRetryButton.resolved(in: locale)) {
                 action()
             }
-            Button(viewModel.text.cancelButtonLabel ?? LocalizedStrings.errorCancelButton, role: .cancel) {
+            Button(viewModel.text.cancelButtonLabel ?? LocalizedStrings.errorCancelButton.resolved(in: locale), role: .cancel) {
                 state = .idle
             }
         } message: {
-            Text(LocalizedStrings.errorMessage)
+            Text(LocalizedStrings.errorMessage.resolved(in: locale))
         }
     }
 
@@ -148,7 +149,7 @@ extension FeedbackNotesView {
 
     var actionButton: some View {
         Button(action: action) {
-            Text(viewModel.text.sendButtonLabel ?? LocalizedStrings.featuresNotesButton)
+            Text(viewModel.text.sendButtonLabel ?? LocalizedStrings.featuresNotesButton.resolved(in: locale))
                 .font(.headline.bold())
                 .foregroundColor(viewModel.ctaColor.isLight ? .black : .white)
                 .frame(maxWidth: .infinity)

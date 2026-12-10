@@ -40,10 +40,10 @@ public struct FeedbackText: Sendable {
     private let customSuccess: String?
     private var locale: Locale = .autoupdatingCurrent
 
-    public var cta: String { customCTA ?? localized(LocalizedStrings.feedbackIntroButton) }
-    public var title: String { customTitle ?? localized(LocalizedStrings.feedbackIntroTitle) }
-    public var introText: String { customIntro ?? localized(LocalizedStrings.feedbackIntroBody) }
-    public var successText: String { customSuccess ?? localized(LocalizedStrings.feedbackSuccessMessage) }
+    public var cta: String { customCTA ?? LocalizedStrings.feedbackIntroButton.resolved(in: locale) }
+    public var title: String { customTitle ?? LocalizedStrings.feedbackIntroTitle.resolved(in: locale) }
+    public var introText: String { customIntro ?? LocalizedStrings.feedbackIntroBody.resolved(in: locale) }
+    public var successText: String { customSuccess ?? LocalizedStrings.feedbackSuccessMessage.resolved(in: locale) }
     public let imageName: String
     public let submitButtonLabel: String?
     public let closeButtonLabel: String?
@@ -79,12 +79,6 @@ public struct FeedbackText: Sendable {
         var copy = self
         copy.locale = locale
         return copy
-    }
-
-    private func localized(_ resource: LocalizedStringResource) -> String {
-        var resource = resource
-        resource.locale = locale
-        return String(localized: resource)
     }
 }
 

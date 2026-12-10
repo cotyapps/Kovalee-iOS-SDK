@@ -19,6 +19,19 @@ struct FeedbackLocalizationTests {
         #expect(japanese.successText == "ご意見ありがとうございます！")
     }
 
+    @Test func formAndSurveyActionsFollowThePresentationLocale() {
+        guard #available(iOS 17, *) else { return }
+        let french = Locale(identifier: "fr")
+        let japanese = Locale(identifier: "ja")
+
+        #expect(LocalizedStrings.submitButton.resolved(in: french) == "Envoyer")
+        #expect(LocalizedStrings.submitButton.resolved(in: japanese) == "送信")
+        #expect(LocalizedStrings.featuresChoicesButton.resolved(in: french) == "Suivant")
+        #expect(LocalizedStrings.featuresChoicesButton.resolved(in: japanese) == "次へ")
+        #expect(LocalizedStrings.errorRetryButton.resolved(in: french) == "Réessayer")
+        #expect(LocalizedStrings.closeButton.resolved(in: japanese) == "閉じる")
+    }
+
     @Test func partialFounderCopyKeepsOverridesAndLocalizesOmittedTitle() {
         guard #available(iOS 17, *) else { return }
         let copy = FeedbackText(cta: "Go", introText: "Tell me more", imageName: "photo", successText: "")

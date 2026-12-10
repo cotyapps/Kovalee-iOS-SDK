@@ -16,7 +16,7 @@ struct UpsellPostPurchaseView: View {
 	@State private var step: Step = .confirmation
 	@State private var didCancelTrialRenewal: Bool = false
 	@State private var isLoading: Bool = false
-	@State private var errorMessage: String? = nil
+	@State private var errorMessage: Text? = nil
 	@State private var initialWillAutoRenew: Bool? = nil
 	@State private var didFireDismiss: Bool = false
 
@@ -112,7 +112,7 @@ struct UpsellPostPurchaseView: View {
 				.padding(.horizontal, 24)
 
 			if let errorMessage {
-				Text(errorMessage)
+				errorMessage
 					.font(.caption)
 					.foregroundStyle(.red)
 					.padding(.horizontal, 24)
@@ -209,14 +209,14 @@ struct UpsellPostPurchaseView: View {
 		}
 
 		guard let scene = Self.currentForegroundScene() else {
-			errorMessage = String(localized: "No active window scene.", bundle: .module)
+			errorMessage = Text("No active window scene.", bundle: .module)
 			return
 		}
 		do {
 			try await AppStore.showManageSubscriptions(in: scene)
 		}
 		catch {
-			errorMessage = error.localizedDescription
+			errorMessage = Text(verbatim: error.localizedDescription)
 			return
 		}
 	}

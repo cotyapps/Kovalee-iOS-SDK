@@ -71,7 +71,7 @@ public struct UserFeedbackView: View {
                             Image(systemName: "xmark")
                                 .foregroundStyle(style.secondaryColor)
                         }
-                        .accessibilityLabel(text.closeButtonLabel ?? LocalizedStrings.closeButton)
+                        .accessibilityLabel(text.closeButtonLabel ?? LocalizedStrings.closeButton.resolved(in: locale))
                     }
                 }
             }

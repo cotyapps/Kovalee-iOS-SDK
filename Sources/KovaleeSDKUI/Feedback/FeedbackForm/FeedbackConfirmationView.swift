@@ -3,6 +3,7 @@ import SwiftUI
 
 @available(iOS 17, *)
 struct FeedbackConfirmationView: View {
+    @Environment(\.locale) private var locale
     @Environment(FeedbackFormViewModel.self) private var viewModel
 
     var body: some View {
@@ -32,7 +33,7 @@ struct FeedbackConfirmationView: View {
             Spacer()
 
             Button(action: viewModel.onComplete) {
-                Text(viewModel.text.closeButtonLabel ?? LocalizedStrings.featuresConfirmationButton)
+                Text(viewModel.text.closeButtonLabel ?? LocalizedStrings.featuresConfirmationButton.resolved(in: locale))
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundColor(viewModel.ctaColor.isLight ? .black : .white)
                     .frame(maxWidth: .infinity)
