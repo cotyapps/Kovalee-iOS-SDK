@@ -1,0 +1,16 @@
+/* SubscriptionUpsell, post-purchase "Lifetime unlocked" confirmation step */
+"Lifetime unlocked" = "無期限アクセスが有効になりました";
+"Your lifetime access is now active." = "これからは期限なくご利用いただけます。";
+"OK" = "OK";
+
+/* SubscriptionUpsell, post-purchase "cancel auto-renewal" prompt step */
+"One last step" = "最後にもうひとつ";
+"Turn off auto-renewal on your existing subscription so the App Store doesn't charge you again." = "App Storeから再度請求されないように、現在のサブスクリプションの自動更新をオフにしてください。";
+"Open subscription settings" = "サブスクリプションの設定を開く";
+"I'll do it later" = "あとで設定する";
+
+/* SubscriptionUpsell, error shown when no window scene is available to host the manage-subscriptions sheet */
+"No active window scene." = "アクティブなウインドウがありません。";
+
+/* SubscriptionUpsell, VoiceOver label for the paywall close (X) button */
+"Close" = "閉じる";

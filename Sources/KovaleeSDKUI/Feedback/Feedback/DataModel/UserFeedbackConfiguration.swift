@@ -34,25 +34,58 @@ public struct UserFeedbackConfiguration: Sendable {
 
 @available(iOS 17, *)
 public struct FeedbackText: Sendable {
-    public let cta: String
-    public let title: String
-	public let introText: String
-	public let imageName: String
-	public let successText: String
+    private let customCTA: String?
+    private let customTitle: String?
+    private let customIntro: String?
+    private let customSuccess: String?
+    private var locale: Locale = .autoupdatingCurrent
 
-	public init(
-        cta: String = "Continue",
-        title: String = "",
-		introText: String = "",
-		imageName: String = "",
-		successText: String = ""
-	) {
-        self.cta = cta
-        self.title = title
-		self.introText = introText
-		self.imageName = imageName
-		self.successText = successText
-	}
+    public var cta: String { customCTA ?? localized(LocalizedStrings.feedbackIntroButton) }
+    public var title: String { customTitle ?? localized(LocalizedStrings.feedbackIntroTitle) }
+    public var introText: String { customIntro ?? localized(LocalizedStrings.feedbackIntroBody) }
+    public var successText: String { customSuccess ?? localized(LocalizedStrings.feedbackSuccessMessage) }
+    public let imageName: String
+    public let submitButtonLabel: String?
+    public let closeButtonLabel: String?
+    public let successButtonLabel: String?
+    public let retryButtonLabel: String?
+    public let cancelButtonLabel: String?
+
+    public init(
+        cta: String? = nil,
+        title: String? = nil,
+        introText: String? = nil,
+        imageName: String = "",
+        successText: String? = nil,
+        submitButtonLabel: String? = nil,
+        closeButtonLabel: String? = nil,
+        successButtonLabel: String? = nil,
+        retryButtonLabel: String? = nil,
+        cancelButtonLabel: String? = nil
+    ) {
+        self.customCTA = cta
+        self.customTitle = title
+        self.customIntro = introText
+        self.imageName = imageName
+        self.customSuccess = successText
+        self.submitButtonLabel = submitButtonLabel
+        self.closeButtonLabel = closeButtonLabel
+        self.successButtonLabel = successButtonLabel
+        self.retryButtonLabel = retryButtonLabel
+        self.cancelButtonLabel = cancelButtonLabel
+    }
+
+    func localized(in locale: Locale) -> Self {
+        var copy = self
+        copy.locale = locale
+        return copy
+    }
+
+    private func localized(_ resource: LocalizedStringResource) -> String {
+        var resource = resource
+        resource.locale = locale
+        return String(localized: resource)
+    }
 }
 
 /// Shared visual styling for the feedback sheets **and** the subscription-upsell
@@ -127,12 +160,8 @@ public struct KovaleeUIStyle: Sendable {
 
 @available(iOS 17, *)
 public extension FeedbackText {
-    /// Sample copy for SwiftUI previews and debug builds.
-    static let preview = FeedbackText(
-        introText: "This is a preview of the founder feedback flow. In production, replace this with a personal message from the founder.",
-        imageName: "",
-        successText: "Thanks for your feedback!"
-    )
+    /// The SDK’s localized founder copy for use in app previews.
+    static let preview = FeedbackText()
 }
 
 @available(iOS 17, *)

@@ -1,0 +1,16 @@
+/* SubscriptionUpsell, post-purchase "Lifetime unlocked" confirmation step */
+"Lifetime unlocked" = "Ξεκλειδώθηκε η ισόβια πρόσβαση";
+"Your lifetime access is now active." = "Η ισόβια πρόσβασή σας είναι πλέον ενεργή.";
+"OK" = "Εντάξει";
+
+/* SubscriptionUpsell, post-purchase "cancel auto-renewal" prompt step */
+"One last step" = "Ένα τελευταίο βήμα";
+"Turn off auto-renewal on your existing subscription so the App Store doesn't charge you again." = "Απενεργοποιήστε την αυτόματη ανανέωση της υπάρχουσας συνδρομής σας ώστε να μη χρεωθείτε ξανά από το App Store.";
+"Open subscription settings" = "Άνοιγμα ρυθμίσεων συνδρομής";
+"I'll do it later" = "Θα το κάνω αργότερα";
+
+/* SubscriptionUpsell, error shown when no window scene is available to host the manage-subscriptions sheet */
+"No active window scene." = "Δεν υπάρχει ενεργό παράθυρο.";
+
+/* SubscriptionUpsell, VoiceOver label for the paywall close (X) button */
+"Close" = "Κλείσιμο";

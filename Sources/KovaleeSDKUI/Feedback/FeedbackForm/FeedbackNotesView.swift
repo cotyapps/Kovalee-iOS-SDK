@@ -53,10 +53,10 @@ struct FeedbackNotesView: View {
             }
         }
         .alert(LocalizedStrings.errorTitle, isPresented: isShowingError) {
-            Button(LocalizedStrings.errorRetryButton) {
+            Button(viewModel.text.retryButtonLabel ?? LocalizedStrings.errorRetryButton) {
                 action()
             }
-            Button(LocalizedStrings.errorCancelButton, role: .cancel) {
+            Button(viewModel.text.cancelButtonLabel ?? LocalizedStrings.errorCancelButton, role: .cancel) {
                 state = .idle
             }
         } message: {
@@ -72,7 +72,7 @@ struct FeedbackNotesView: View {
                 state = .sending
             }
             let userFeedback = UserForm(
-                question: viewModel.choicesTitle,
+                question: viewModel.text.choicesTitle,
                 feedback: viewModel.notes,
                 selectedChoices: Array(viewModel.selectedChoices)
             )
@@ -102,11 +102,11 @@ extension FeedbackNotesView {
 
     var header: some View {
         VStack(alignment: .center, spacing: 12) {
-            Text(viewModel.notesTitle)
+            Text(viewModel.text.notesTitle)
                 .font(.system(size: 34, weight: .bold))
                 .foregroundColor(viewModel.primaryColor)
                 .padding(.top, 32)
-            Text(viewModel.notesSubtitle)
+            Text(viewModel.text.notesSubtitle)
                 .font(.system(size: 15, weight: .regular))
                 .foregroundColor(viewModel.secondaryColor)
         }
@@ -131,7 +131,7 @@ extension FeedbackNotesView {
             .focused($isTextFieldFocused)
 
             if viewModel.notes.isEmpty {
-                Text(viewModel.notesPlaceholder)
+                Text(viewModel.text.notesPlaceholder)
                     .font(.system(size: 17))
                     .foregroundColor(viewModel.secondaryColor.opacity(0.6))
                     .padding(12)
@@ -148,7 +148,7 @@ extension FeedbackNotesView {
 
     var actionButton: some View {
         Button(action: action) {
-            Text(LocalizedStrings.featuresNotesButton)
+            Text(viewModel.text.sendButtonLabel ?? LocalizedStrings.featuresNotesButton)
                 .font(.headline.bold())
                 .foregroundColor(viewModel.ctaColor.isLight ? .black : .white)
                 .frame(maxWidth: .infinity)

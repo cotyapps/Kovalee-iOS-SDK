@@ -3,17 +3,17 @@ import SwiftUI
 
 @available(iOS 17, *)
 struct CountryPicker: View {
+	@Environment(\.locale) private var locale
 	@Binding var selectedCountryCode: String
 	let style: KovaleeUIStyle
-    let countries: [Country] = Country.supportedCountries
 
 	private var selectedCountry: Country? {
-        countries.first { $0.code == selectedCountryCode }
+        Country.country(using: selectedCountryCode)
 	}
 
 	var body: some View {
 		Menu {
-			ForEach(countries, id: \.code) { country in
+			ForEach(Country.localizedCountries(in: locale), id: \.code) { country in
 				Button(action: {
 					selectedCountryCode = country.code
 				}) {

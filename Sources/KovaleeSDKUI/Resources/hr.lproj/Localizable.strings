@@ -1,0 +1,16 @@
+/* SubscriptionUpsell, post-purchase "Lifetime unlocked" confirmation step */
+"Lifetime unlocked" = "Doživotni pristup je otključan";
+"Your lifetime access is now active." = "Vaš doživotni pristup sada je aktivan.";
+"OK" = "U redu";
+
+/* SubscriptionUpsell, post-purchase "cancel auto-renewal" prompt step */
+"One last step" = "Još jedan korak";
+"Turn off auto-renewal on your existing subscription so the App Store doesn't charge you again." = "Isključite automatsku obnovu postojeće pretplate kako vam App Store ne bi ponovno naplatio pretplatu.";
+"Open subscription settings" = "Otvori postavke pretplate";
+"I'll do it later" = "Učinit ću to poslije";
+
+/* SubscriptionUpsell, error shown when no window scene is available to host the manage-subscriptions sheet */
+"No active window scene." = "Nema aktivnog prozora.";
+
+/* SubscriptionUpsell, VoiceOver label for the paywall close (X) button */
+"Close" = "Zatvori";

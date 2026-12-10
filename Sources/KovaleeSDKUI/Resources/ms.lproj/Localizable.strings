@@ -1,0 +1,16 @@
+/* SubscriptionUpsell, post-purchase "Lifetime unlocked" confirmation step */
+"Lifetime unlocked" = "Akses seumur hidup dibuka";
+"Your lifetime access is now active." = "Akses seumur hidup anda kini aktif.";
+"OK" = "OK";
+
+/* SubscriptionUpsell, post-purchase "cancel auto-renewal" prompt step */
+"One last step" = "Satu langkah terakhir";
+"Turn off auto-renewal on your existing subscription so the App Store doesn't charge you again." = "Matikan pembaharuan automatik untuk langganan semasa anda supaya App Store tidak mengenakan bayaran lagi.";
+"Open subscription settings" = "Buka seting langganan";
+"I'll do it later" = "Saya akan lakukannya kemudian";
+
+/* SubscriptionUpsell, error shown when no window scene is available to host the manage-subscriptions sheet */
+"No active window scene." = "Tiada tetingkap aktif.";
+
+/* SubscriptionUpsell, VoiceOver label for the paywall close (X) button */
+"Close" = "Tutup";

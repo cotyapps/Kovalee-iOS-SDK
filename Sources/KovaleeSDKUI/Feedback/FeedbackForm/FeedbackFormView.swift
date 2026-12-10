@@ -3,28 +3,7 @@ import SwiftUI
 
 @available(iOS 17, *)
 public struct FeedbackFormView: View {
-    let primaryColor: Color
-    let secondaryColor: Color
-    let backgroundColor: Color
-    let secondaryBackgroundColor: Color
-    let ctaColor: Color
-    var selectedColor: Color
-    var unselectedColor: Color
-    let buttonCornerRadius: CGFloat
-    let appIcon: Image
-    let choices: [String]
-    let choicesTitle: String
-    let choicesSubtitle: String
-    let notesTitle: String
-    let notesSubtitle: String
-    let notesPlaceholder: String
-    let confirmationTitle: String
-    let confirmationMessage: String
-    let feedbackMetadata: FeedbackMetadata
-    let onComplete: () -> Void
-    let onChoicesButtonTapped: (() -> Void)?
-    let onNotesActionTapped: (() -> Void)?
-
+    private let buttonCornerRadius: CGFloat
     @State private var viewModel: FeedbackFormViewModel
 
     public init(
@@ -51,27 +30,53 @@ public struct FeedbackFormView: View {
         onChoicesButtonTapped: (() -> Void)? = nil,
         onNotesActionTapped: (() -> Void)? = nil
     ) {
-        self.primaryColor = primaryColor
-        self.secondaryColor = secondaryColor
-        self.backgroundColor = backgroundColor
-        self.secondaryBackgroundColor = secondaryBackgroundColor
-        self.ctaColor = ctaColor
-        self.selectedColor = selectedColor
-        self.unselectedColor = unselectedColor
+        self.init(
+            primaryColor: primaryColor,
+            secondaryColor: secondaryColor,
+            backgroundColor: backgroundColor,
+            secondaryBackgroundColor: secondaryBackgroundColor,
+            ctaColor: ctaColor,
+            selectedColor: selectedColor,
+            unselectedColor: unselectedColor,
+            buttonCornerRadius: buttonCornerRadius,
+            initialStepIndex: initialStepIndex,
+            appIcon: appIcon,
+            choices: choices,
+            text: FeatureFeedbackText(
+                choicesTitle: choicesTitle,
+                choicesSubtitle: choicesSubtitle,
+                notesTitle: notesTitle,
+                notesSubtitle: notesSubtitle,
+                notesPlaceholder: notesPlaceholder,
+                confirmationTitle: confirmationTitle,
+                confirmationMessage: confirmationMessage
+            ),
+            feedbackMetadata: feedbackMetadata,
+            onComplete: onComplete,
+            onChoicesButtonTapped: onChoicesButtonTapped,
+            onNotesActionTapped: onNotesActionTapped
+        )
+    }
+
+    public init(
+        primaryColor: Color,
+        secondaryColor: Color,
+        backgroundColor: Color,
+        secondaryBackgroundColor: Color,
+        ctaColor: Color,
+        selectedColor: Color,
+        unselectedColor: Color,
+        buttonCornerRadius: CGFloat = 16,
+        initialStepIndex: Int = 0,
+        appIcon: Image,
+        choices: [String],
+        text: FeatureFeedbackText,
+        feedbackMetadata: FeedbackMetadata,
+        onComplete: @escaping () -> Void,
+        onChoicesButtonTapped: (() -> Void)? = nil,
+        onNotesActionTapped: (() -> Void)? = nil
+    ) {
         self.buttonCornerRadius = buttonCornerRadius
-        self.appIcon = appIcon
-        self.choices = choices
-        self.choicesTitle = choicesTitle
-        self.choicesSubtitle = choicesSubtitle
-        self.notesTitle = notesTitle
-        self.notesSubtitle = notesSubtitle
-        self.notesPlaceholder = notesPlaceholder
-        self.confirmationTitle = confirmationTitle
-        self.confirmationMessage = confirmationMessage
-        self.feedbackMetadata = feedbackMetadata
-        self.onComplete = onComplete
-        self.onChoicesButtonTapped = onChoicesButtonTapped
-        self.onNotesActionTapped = onNotesActionTapped
         let model = FeedbackFormViewModel(
             primaryColor: primaryColor,
             secondaryColor: secondaryColor,
@@ -82,13 +87,7 @@ public struct FeedbackFormView: View {
             unselectedColor: unselectedColor,
             appIcon: appIcon,
             choices: choices,
-            choicesTitle: choicesTitle,
-            choicesSubtitle: choicesSubtitle,
-            notesTitle: notesTitle,
-            notesSubtitle: notesSubtitle,
-            notesPlaceholder: notesPlaceholder,
-            confirmationTitle: confirmationTitle,
-            confirmationMessage: confirmationMessage,
+            text: text,
             feedbackMetadata: feedbackMetadata,
             onComplete: onComplete,
             onChoicesButtonTapped: onChoicesButtonTapped,
@@ -108,8 +107,8 @@ public struct FeedbackFormView: View {
                 switch viewModel.currentStep {
                 case .choices:
                     FeedbackChoicesView(
-                        title: viewModel.choicesTitle,
-                        subtitle: viewModel.choicesSubtitle,
+                        title: viewModel.text.choicesTitle,
+                        subtitle: viewModel.text.choicesSubtitle,
                         choices: viewModel.choices,
                         titleColor: viewModel.primaryColor,
                         subtitleColor: viewModel.secondaryColor,
@@ -122,7 +121,7 @@ public struct FeedbackFormView: View {
                         titleFont: .system(size: 30, weight: .bold),
                         subtitleFont: .system(size: 16, weight: .regular),
                         buttonFont: .headline.bold(),
-                        buttonTitle: LocalizedStrings.featuresChoicesButton,
+                        buttonTitle: viewModel.text.nextButtonLabel ?? LocalizedStrings.featuresChoicesButton,
                         buttonCornerRadius: buttonCornerRadius,
                         onSubmit: { selected in
                             viewModel.selectedChoices = Set(selected)

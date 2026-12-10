@@ -138,6 +138,10 @@ let package = Package(
             ]
         ),
         .testTarget(
+            name: "KovaleeSDKUITests",
+            dependencies: [.ui]
+        ),
+        .testTarget(
             name: "KovaleePurchasesTests",
             dependencies: [
                 .kovaleePurchases,

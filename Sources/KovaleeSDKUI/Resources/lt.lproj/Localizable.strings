@@ -1,0 +1,16 @@
+/* SubscriptionUpsell, post-purchase "Lifetime unlocked" confirmation step */
+"Lifetime unlocked" = "Suteikta prieiga visam gyvenimui";
+"Your lifetime access is now active." = "Jūsų prieiga visam gyvenimui jau aktyvi.";
+"OK" = "Gerai";
+
+/* SubscriptionUpsell, post-purchase "cancel auto-renewal" prompt step */
+"One last step" = "Paskutinis žingsnis";
+"Turn off auto-renewal on your existing subscription so the App Store doesn't charge you again." = "Išjunkite automatinį esamos prenumeratos pratęsimą, kad „App Store“ dar kartą nenuskaičiuotų mokesčio.";
+"Open subscription settings" = "Atidaryti prenumeratos nustatymus";
+"I'll do it later" = "Padarysiu tai vėliau";
+
+/* SubscriptionUpsell, error shown when no window scene is available to host the manage-subscriptions sheet */
+"No active window scene." = "Nėra aktyvaus lango.";
+
+/* SubscriptionUpsell, VoiceOver label for the paywall close (X) button */
+"Close" = "Uždaryti";

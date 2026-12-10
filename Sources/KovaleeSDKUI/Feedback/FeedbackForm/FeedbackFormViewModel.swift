@@ -31,14 +31,7 @@ class FeedbackFormViewModel {
     var choices: [String]
     var onComplete: () -> Void
 
-    // Step titles and subtitles
-    var choicesTitle: String
-    var choicesSubtitle: String
-    var notesTitle: String
-    var notesSubtitle: String
-    var notesPlaceholder: String
-    var confirmationTitle: String
-    var confirmationMessage: String
+    let text: FeatureFeedbackText
     var feedbackMetadata: FeedbackMetadata
     var onChoicesButtonTapped: (() -> Void)?
     var onNotesActionTapped: (() -> Void)?
@@ -53,13 +46,7 @@ class FeedbackFormViewModel {
         unselectedColor: Color,
         appIcon: Image,
         choices: [String],
-        choicesTitle: String,
-        choicesSubtitle: String,
-        notesTitle: String,
-        notesSubtitle: String,
-        notesPlaceholder: String,
-        confirmationTitle: String,
-        confirmationMessage: String,
+        text: FeatureFeedbackText,
         feedbackMetadata: FeedbackMetadata,
         onComplete: @escaping () -> Void,
         onChoicesButtonTapped: (() -> Void)? = nil,
@@ -74,13 +61,7 @@ class FeedbackFormViewModel {
         self.ctaColor = ctaColor
         self.appIcon = appIcon
         self.choices = choices
-        self.choicesTitle = choicesTitle
-        self.choicesSubtitle = choicesSubtitle
-        self.notesTitle = notesTitle
-        self.notesSubtitle = notesSubtitle
-        self.notesPlaceholder = notesPlaceholder
-        self.confirmationTitle = confirmationTitle
-        self.confirmationMessage = confirmationMessage
+        self.text = text
         self.feedbackMetadata = feedbackMetadata
         self.onComplete = onComplete
         self.onChoicesButtonTapped = onChoicesButtonTapped

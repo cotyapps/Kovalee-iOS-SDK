@@ -1,0 +1,16 @@
+/* SubscriptionUpsell, post-purchase "Lifetime unlocked" confirmation step */
+"Lifetime unlocked" = "ปลดล็อกสิทธิ์ใช้งานตลอดชีพแล้ว";
+"Your lifetime access is now active." = "ตอนนี้คุณสามารถใช้งานได้ตลอดชีพแล้ว";
+"OK" = "ตกลง";
+
+/* SubscriptionUpsell, post-purchase "cancel auto-renewal" prompt step */
+"One last step" = "อีกเพียงขั้นตอนเดียว";
+"Turn off auto-renewal on your existing subscription so the App Store doesn't charge you again." = "ปิดการต่ออายุอัตโนมัติของการสมัครรับที่มีอยู่เพื่อไม่ให้ App Store เรียกเก็บเงินจากคุณอีก";
+"Open subscription settings" = "เปิดการตั้งค่าการสมัครรับ";
+"I'll do it later" = "ทำภายหลัง";
+
+/* SubscriptionUpsell, error shown when no window scene is available to host the manage-subscriptions sheet */
+"No active window scene." = "ไม่มีหน้าต่างที่ใช้งานอยู่";
+
+/* SubscriptionUpsell, VoiceOver label for the paywall close (X) button */
+"Close" = "ปิด";

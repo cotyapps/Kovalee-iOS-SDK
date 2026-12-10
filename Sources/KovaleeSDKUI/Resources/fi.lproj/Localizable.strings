@@ -1,0 +1,16 @@
+/* SubscriptionUpsell, post-purchase "Lifetime unlocked" confirmation step */
+"Lifetime unlocked" = "Elinikäinen käyttöoikeus avattu";
+"Your lifetime access is now active." = "Elinikäinen käyttöoikeutesi on nyt voimassa.";
+"OK" = "OK";
+
+/* SubscriptionUpsell, post-purchase "cancel auto-renewal" prompt step */
+"One last step" = "Vielä yksi vaihe";
+"Turn off auto-renewal on your existing subscription so the App Store doesn't charge you again." = "Poista nykyisen tilauksesi automaattinen uusiminen käytöstä, jotta App Store ei veloita sinua uudelleen.";
+"Open subscription settings" = "Avaa tilausasetukset";
+"I'll do it later" = "Teen sen myöhemmin";
+
+/* SubscriptionUpsell, error shown when no window scene is available to host the manage-subscriptions sheet */
+"No active window scene." = "Ei aktiivista ikkunaa.";
+
+/* SubscriptionUpsell, VoiceOver label for the paywall close (X) button */
+"Close" = "Sulje";

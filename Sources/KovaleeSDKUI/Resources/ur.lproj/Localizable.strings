@@ -1,0 +1,16 @@
+/* SubscriptionUpsell, post-purchase "Lifetime unlocked" confirmation step */
+"Lifetime unlocked" = "تاحیات رسائی مل گئی";
+"Your lifetime access is now active." = "آپ کی تاحیات رسائی اب فعال ہے۔";
+"OK" = "ٹھیک ہے";
+
+/* SubscriptionUpsell, post-purchase "cancel auto-renewal" prompt step */
+"One last step" = "ایک آخری قدم";
+"Turn off auto-renewal on your existing subscription so the App Store doesn't charge you again." = "اپنی موجودہ سبسکرپشن کی خودکار تجدید بند کریں تاکہ App Store آپ سے دوبارہ فیس وصول نہ کرے۔";
+"Open subscription settings" = "سبسکرپشن کی ترتیبات کھولیں";
+"I'll do it later" = "میں یہ بعد میں کروں گا";
+
+/* SubscriptionUpsell, error shown when no window scene is available to host the manage-subscriptions sheet */
+"No active window scene." = "کوئی فعال ونڈو نہیں ہے۔";
+
+/* SubscriptionUpsell, VoiceOver label for the paywall close (X) button */
+"Close" = "بند کریں";

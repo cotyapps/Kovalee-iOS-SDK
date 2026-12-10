@@ -6,10 +6,11 @@ import Foundation
 public enum LocalizedStrings {
 	
 	// MARK: - Intro View
-	static let feedbackIntroTitle = NSLocalizedString("feedback.intro.title", tableName: "Feedback", bundle: .module, comment: "intro title")
-	static let feedbackIntroButton = NSLocalizedString("feedback.intro.button", tableName: "Feedback", bundle: .module, comment: "Intro Button")
-	
-	
+    static let feedbackIntroTitle = LocalizedStringResource("feedback.intro.title", defaultValue: "Help me improve the app", table: "Feedback", bundle: .atURL(Bundle.module.bundleURL))
+    static let feedbackIntroButton = LocalizedStringResource("feedback.intro.button", defaultValue: "Continue", table: "Feedback", bundle: .atURL(Bundle.module.bundleURL))
+    static let feedbackIntroBody = LocalizedStringResource("feedback.intro.body", defaultValue: "What’s working well? What could I improve?", table: "Feedback", bundle: .atURL(Bundle.module.bundleURL))
+    static let feedbackSuccessMessage = LocalizedStringResource("feedback.success.message", defaultValue: "Thanks for your feedback!", table: "Feedback", bundle: .atURL(Bundle.module.bundleURL))
+
 	// MARK: - Form View
 	static let feedbackTitle = NSLocalizedString("feedback.title", tableName: "Feedback", bundle: .module, comment: "Main title for feedback view")
 	

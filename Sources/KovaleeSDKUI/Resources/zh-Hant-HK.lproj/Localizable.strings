@@ -1,0 +1,16 @@
+/* SubscriptionUpsell, post-purchase "Lifetime unlocked" confirmation step */
+"Lifetime unlocked" = "已解鎖終身使用權";
+"Your lifetime access is now active." = "你的終身使用權現已生效。";
+"OK" = "好";
+
+/* SubscriptionUpsell, post-purchase "cancel auto-renewal" prompt step */
+"One last step" = "最後一步";
+"Turn off auto-renewal on your existing subscription so the App Store doesn't charge you again." = "請關閉現有訂閱的自動續訂功能，以免 App Store 再次收費。";
+"Open subscription settings" = "開啟訂閱設定";
+"I'll do it later" = "稍後處理";
+
+/* SubscriptionUpsell, error shown when no window scene is available to host the manage-subscriptions sheet */
+"No active window scene." = "沒有使用中的視窗。";
+
+/* SubscriptionUpsell, VoiceOver label for the paywall close (X) button */
+"Close" = "關閉";

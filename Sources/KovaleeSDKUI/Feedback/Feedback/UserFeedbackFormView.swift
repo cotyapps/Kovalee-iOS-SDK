@@ -5,6 +5,7 @@ import SwiftUI
 
 @available(iOS 17, *)
 public struct UserFeedbackFormView: View {
+	@Environment(\.locale) private var locale
 	@Environment(\.dismiss) var dismiss
 
 	private enum ViewState {
@@ -36,7 +37,7 @@ public struct UserFeedbackFormView: View {
 	}
 	
 	private var text: FeedbackText {
-		configuration.feedbackText
+		configuration.feedbackText.localized(in: locale)
 	}
 	
 	private var isEmailValid: Bool {
@@ -128,7 +129,7 @@ public struct UserFeedbackFormView: View {
 			#endif
 			
 			ActionButton(
-				text: LocalizedStrings.submitButton,
+				text: text.submitButtonLabel ?? LocalizedStrings.submitButton,
 				style: style,
 				isDisabled: email.isEmpty || !isEmailValid || feedback.isEmpty || state == .sending,
 				onSubmitAction: onSubmitAction
@@ -145,7 +146,7 @@ public struct UserFeedbackFormView: View {
 			}
 		}
 		.alert(LocalizedStrings.successTitle, isPresented: isShowingSuccess) {
-			Button(LocalizedStrings.successButton) {
+			Button(text.successButtonLabel ?? LocalizedStrings.successButton) {
 				state = .idle
 				onCompletion?() ?? dismiss()
 			}
@@ -153,10 +154,10 @@ public struct UserFeedbackFormView: View {
 			Text(text.successText)
 		}
 		.alert(LocalizedStrings.errorTitle, isPresented: isShowingError) {
-			Button(LocalizedStrings.errorRetryButton) {
+			Button(text.retryButtonLabel ?? LocalizedStrings.errorRetryButton) {
 				onSubmitAction()
 			}
-			Button(LocalizedStrings.errorCancelButton, role: .cancel) {
+			Button(text.cancelButtonLabel ?? LocalizedStrings.errorCancelButton, role: .cancel) {
 				state = .idle
 			}
 		} message: {

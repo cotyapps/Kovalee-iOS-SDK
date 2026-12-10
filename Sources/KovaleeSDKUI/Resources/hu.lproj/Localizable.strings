@@ -1,0 +1,16 @@
+/* SubscriptionUpsell, post-purchase "Lifetime unlocked" confirmation step */
+"Lifetime unlocked" = "Élethosszig tartó hozzáférés feloldva";
+"Your lifetime access is now active." = "Az élethosszig tartó hozzáférésed mostantól aktív.";
+"OK" = "OK";
+
+/* SubscriptionUpsell, post-purchase "cancel auto-renewal" prompt step */
+"One last step" = "Még egy lépés";
+"Turn off auto-renewal on your existing subscription so the App Store doesn't charge you again." = "Kapcsold ki a meglévő előfizetésed automatikus megújítását, hogy az App Store ne számítson fel újabb díjat.";
+"Open subscription settings" = "Előfizetési beállítások megnyitása";
+"I'll do it later" = "Majd később";
+
+/* SubscriptionUpsell, error shown when no window scene is available to host the manage-subscriptions sheet */
+"No active window scene." = "Nincs aktív ablak.";
+
+/* SubscriptionUpsell, VoiceOver label for the paywall close (X) button */
+"Close" = "Bezárás";
