@@ -18,7 +18,21 @@ actor FirebaseWrapperImpl: RemoteConfigurationManager, Manager {
     // RemoteConfig.fetchAndActivate() requests; Firebase cancels the in-flight one
     // and the losing call resolves with nil. We coalesce overlapping fetches into a
     // single shared Task so concurrent callers all observe the same outcome.
-    private var inFlightFetch: Task<Void, Never>?
+    private var inFlightFetch: InFlightFetch?
+    private var fetchGeneration: Int = 0
+    private var lastFinishedFetch: FinishedFetch?
+
+    // A caller that gets an empty value retries shortly after (the framework's
+    // abTestValue waits 300 ms). A fetch started this soon after the previous one
+    // ended is treated as that retry and shares the previous deadline.
+    private static let retryWindow: TimeInterval = 1
+
+    // Timeout the app asked for with setFetchTimeout. Firebase's own `fetchTimeout`
+    // only bounds the Remote Config HTTP request: the Installations token it needs
+    // first, and a caller retrying after an empty result, are not covered. So the
+    // same value is also used as one deadline for everything that waits on a fetch.
+    // `nil` (never set) keeps the historical behaviour: wait for Firebase.
+    private nonisolated let fetchTimeout = LockedValue<Double?>(nil)
 
     // Caches the launch override after the first read so repeat calls to
     // value(forKey:) within the same launch return the same value, even after
@@ -42,7 +56,20 @@ actor FirebaseWrapperImpl: RemoteConfigurationManager, Manager {
 
     nonisolated func setFetchTimeout(_ timeout: Double) {
         #if canImport(FirebaseRemoteConfig)
-            RemoteConfig.remoteConfig().configSettings.fetchTimeout = timeout
+            // Firebase silently replaces a timeout of zero or less with its 60 s default.
+            guard timeout.isFinite, timeout > 0 else {
+                KLogger.error("❌ Ignoring Remote Config fetch timeout \(timeout): it must be a positive number of seconds")
+                return
+            }
+
+            // `configSettings` returns a fresh copy on every read, so mutating it in
+            // place is silently dropped. The copy has to be assigned back.
+            let remoteConfig = RemoteConfig.remoteConfig()
+            let settings = remoteConfig.configSettings
+            settings.fetchTimeout = timeout
+            remoteConfig.configSettings = settings
+
+            fetchTimeout.set(timeout)
         #endif
     }
 
@@ -75,16 +102,95 @@ actor FirebaseWrapperImpl: RemoteConfigurationManager, Manager {
 
     func fetchAndActivateRemoteConfig() async {
         #if canImport(FirebaseRemoteConfig)
-            if let inFlightFetch {
-                await inFlightFetch.value
+            let fetch = inFlightFetch ?? startFetch()
+
+            guard let timeout = fetchTimeout.get() else {
+                await fetch.task.value
                 return
             }
-            let task = Task { await Self.performFetchAndActivate() }
-            inFlightFetch = task
-            await task.value
-            inFlightFetch = nil
+
+            // The deadline is counted from `deadlineStart`, not from this call. A caller
+            // that retries after the deadline returns at once instead of waiting a
+            // second full timeout, whether the first fetch is still running or has ended.
+            let remaining = timeout - (ProcessInfo.processInfo.systemUptime - fetch.deadlineStart)
+            guard remaining > 0 else {
+                KLogger.debug("🛰️ Remote config fetch still running past its \(timeout)s deadline, not waiting")
+                return
+            }
+            if await !Self.wait(for: fetch.task, atMost: remaining) {
+                KLogger.error("❌ Remote config fetch exceeded \(timeout)s, continuing without it. It keeps running in the background")
+            }
         #endif
     }
+
+    private struct InFlightFetch {
+        let task: Task<Void, Never>
+        let deadlineStart: TimeInterval
+    }
+
+    private struct FinishedFetch {
+        let deadlineStart: TimeInterval
+        let finishedAt: TimeInterval
+    }
+
+    #if canImport(FirebaseRemoteConfig)
+    private func startFetch() -> InFlightFetch {
+        fetchGeneration += 1
+        let generation = fetchGeneration
+        let task = Task { [weak self] in
+            await Self.performFetchAndActivate()
+            await self?.fetchFinished(generation: generation)
+        }
+        let fetch = InFlightFetch(task: task, deadlineStart: deadlineStart(now: ProcessInfo.processInfo.systemUptime))
+        inFlightFetch = fetch
+        return fetch
+    }
+
+    /// A retry keeps the deadline of the fetch it follows; anything else starts a new one.
+    private func deadlineStart(now: TimeInterval) -> TimeInterval {
+        guard
+            let timeout = fetchTimeout.get(),
+            let last = lastFinishedFetch,
+            now - last.finishedAt < Self.retryWindow,
+            // Bounds the chain, so callers polling in a loop get a fresh deadline again.
+            now < last.deadlineStart + timeout + Self.retryWindow
+        else {
+            return now
+        }
+        return last.deadlineStart
+    }
+
+    // The fetch can outlive every caller that waited on it, so it clears itself.
+    private func fetchFinished(generation: Int) {
+        guard generation == fetchGeneration, let fetch = inFlightFetch else { return }
+        lastFinishedFetch = FinishedFetch(
+            deadlineStart: fetch.deadlineStart,
+            finishedAt: ProcessInfo.processInfo.systemUptime
+        )
+        inFlightFetch = nil
+    }
+
+    private static let longestWait: TimeInterval = 24 * 60 * 60
+
+    /// Waits for `task`, but no longer than `seconds`. The task is never cancelled.
+    /// - Returns: `true` when the task finished in time.
+    private static func wait(for task: Task<Void, Never>, atMost seconds: TimeInterval) async -> Bool {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+            let once = ResumeOnce(continuation)
+            let timer = Task {
+                // Capped so a huge but finite timeout can't overflow the UInt64 conversion.
+                let nanoseconds = UInt64(min(seconds, Self.longestWait) * 1_000_000_000)
+                try? await Task.sleep(nanoseconds: nanoseconds)
+                once.resume(returning: false)
+            }
+            Task {
+                await task.value
+                once.resume(returning: true)
+                timer.cancel()
+            }
+        }
+    }
+    #endif
 
     #if canImport(FirebaseRemoteConfig)
     private static func performFetchAndActivate() async {
@@ -182,5 +288,45 @@ public class RemoteConfigValue {
 extension String {
     var boolValue: Bool {
         return (self as NSString).boolValue
+    }
+}
+
+/// A value guarded by a lock, for state shared with `nonisolated` entry points.
+private final class LockedValue<Value: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: Value
+
+    init(_ value: Value) {
+        self.value = value
+    }
+
+    func get() -> Value {
+        lock.lock()
+        defer { lock.unlock() }
+        return value
+    }
+
+    func set(_ newValue: Value) {
+        lock.lock()
+        defer { lock.unlock() }
+        value = newValue
+    }
+}
+
+/// Resumes a continuation exactly once, whichever of several racing tasks gets there first.
+private final class ResumeOnce<Value: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Value, Never>?
+
+    init(_ continuation: CheckedContinuation<Value, Never>) {
+        self.continuation = continuation
+    }
+
+    func resume(returning value: Value) {
+        lock.lock()
+        let pending = continuation
+        continuation = nil
+        lock.unlock()
+        pending?.resume(returning: value)
     }
 }
