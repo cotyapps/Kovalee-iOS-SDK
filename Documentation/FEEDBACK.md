@@ -147,7 +147,7 @@ struct HomeView: View {
 
     private func showSurveyIfNeeded() {
         feedback.showFeatures(
-            onChoicesButtonTapped: { Analytics.log("survey_choices_submitted") },
+            onChoicesSubmitted: { choices in Analytics.log("survey_choices_submitted", choices) },
             onNotesActionTapped: { Analytics.log("survey_completed") }
         )
     }

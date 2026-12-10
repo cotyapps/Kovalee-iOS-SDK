@@ -388,7 +388,7 @@ struct HomeView: View {
 
     func askWhatsNext() {
         feedback.showFeatures(
-            onChoicesButtonTapped: { /* analytics */ },
+            onChoicesSubmitted: { choices in /* the choices the user selected */ },
             onNotesActionTapped: { /* analytics */ }
         )
     }
