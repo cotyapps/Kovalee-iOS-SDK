@@ -36,9 +36,44 @@ public extension FeedbackCoordinator {
     }
 
     /// Presents the multi-choice feature survey using ``KovaleeUI/configuration``.
+    ///
+    /// - Parameters:
+    ///   - onChoicesSubmitted: called when the user validates the choices step, with the
+    ///     choices they selected.
+    ///   - onNotesActionTapped: called when the user sends the notes step.
+    // Disfavored so a call with a single unlabeled trailing closure keeps resolving to
+    // the deprecated overload, as it did before, instead of being ambiguous in Swift 5.
+    @_disfavoredOverload
     @MainActor func showFeatures(
-        onChoicesButtonTapped: (@Sendable () -> Void)? = nil,
+        onChoicesSubmitted: (@Sendable ([String]) -> Void)? = nil,
         onNotesActionTapped: (@Sendable () -> Void)? = nil
+    ) {
+        presentFeatures(
+            onChoicesSubmitted: onChoicesSubmitted,
+            legacyOnChoicesButtonTapped: nil,
+            onNotesActionTapped: onNotesActionTapped
+        )
+    }
+
+    @available(*, deprecated, message: "Use onChoicesSubmitted, which receives the selected choices.")
+    @MainActor func showFeatures(
+        onChoicesButtonTapped: (@Sendable () -> Void)?,
+        onNotesActionTapped: (@Sendable () -> Void)? = nil
+    ) {
+        presentFeatures(
+            onChoicesSubmitted: nil,
+            legacyOnChoicesButtonTapped: onChoicesButtonTapped,
+            onNotesActionTapped: onNotesActionTapped
+        )
+    }
+}
+
+@available(iOS 17, *)
+private extension FeedbackCoordinator {
+    @MainActor func presentFeatures(
+        onChoicesSubmitted: (@Sendable ([String]) -> Void)?,
+        legacyOnChoicesButtonTapped: (@Sendable () -> Void)?,
+        onNotesActionTapped: (@Sendable () -> Void)?
     ) {
         Task { @MainActor in
             let metadata = await FeedbackMetadata.fromKovalee()
@@ -58,17 +93,17 @@ public extension FeedbackCoordinator {
                     """)
                 return
             }
-            showFeatures(
-                FeatureFeedbackConfiguration(
-                    style: KovaleeUI.configuration.style,
-                    text: featureFeedbackText,
-                    appIcon: KovaleeUI.configuration.appIcon,
-                    choices: KovaleeUI.configuration.feedbackChoices,
-                    metadata: metadata,
-                    onChoicesButtonTapped: onChoicesButtonTapped,
-                    onNotesActionTapped: onNotesActionTapped
-                )
+            var configuration = FeatureFeedbackConfiguration(
+                style: KovaleeUI.configuration.style,
+                text: featureFeedbackText,
+                appIcon: KovaleeUI.configuration.appIcon,
+                choices: KovaleeUI.configuration.feedbackChoices,
+                metadata: metadata,
+                onChoicesSubmitted: onChoicesSubmitted,
+                onNotesActionTapped: onNotesActionTapped
             )
+            configuration.legacyOnChoicesButtonTapped = legacyOnChoicesButtonTapped
+            showFeatures(configuration)
         }
     }
 }

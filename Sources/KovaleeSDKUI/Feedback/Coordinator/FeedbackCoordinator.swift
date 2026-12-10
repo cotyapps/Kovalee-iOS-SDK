@@ -68,7 +68,8 @@ private struct UserFeedbackPresenter: ViewModifier {
                     text: config.text,
                     feedbackMetadata: config.metadata,
                     onComplete: { coordinator.dismiss() },
-                    onChoicesButtonTapped: config.onChoicesButtonTapped,
+                    onChoicesSubmitted: config.onChoicesSubmitted,
+                    legacyOnChoicesButtonTapped: config.legacyOnChoicesButtonTapped,
                     onNotesActionTapped: config.onNotesActionTapped
                 )
             }

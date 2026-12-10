@@ -33,7 +33,8 @@ class FeedbackFormViewModel {
 
     let text: FeatureFeedbackText
     var feedbackMetadata: FeedbackMetadata
-    var onChoicesButtonTapped: (() -> Void)?
+    var onChoicesSubmitted: (([String]) -> Void)?
+    var legacyOnChoicesButtonTapped: (() -> Void)?
     var onNotesActionTapped: (() -> Void)?
 
     init(
@@ -49,7 +50,8 @@ class FeedbackFormViewModel {
         text: FeatureFeedbackText,
         feedbackMetadata: FeedbackMetadata,
         onComplete: @escaping () -> Void,
-        onChoicesButtonTapped: (() -> Void)? = nil,
+        onChoicesSubmitted: (([String]) -> Void)? = nil,
+        legacyOnChoicesButtonTapped: (() -> Void)? = nil,
         onNotesActionTapped: (() -> Void)? = nil
     ) {
         self.primaryColor = primaryColor
@@ -64,7 +66,8 @@ class FeedbackFormViewModel {
         self.text = text
         self.feedbackMetadata = feedbackMetadata
         self.onComplete = onComplete
-        self.onChoicesButtonTapped = onChoicesButtonTapped
+        self.onChoicesSubmitted = onChoicesSubmitted
+        self.legacyOnChoicesButtonTapped = legacyOnChoicesButtonTapped
         self.onNotesActionTapped = onNotesActionTapped
     }
 
@@ -74,6 +77,18 @@ class FeedbackFormViewModel {
         } else {
             selectedChoices.insert(choice)
         }
+    }
+
+    /// Stores the choices the user validated and notifies the host app.
+    func submitChoices(_ selected: [String]) {
+        selectedChoices = Set(selected)
+        // Reported in the order the choices are displayed, so the host gets a stable
+        // list. A choice listed twice by the host is still reported once.
+        var reported = Set<String>()
+        let ordered = choices.filter { selectedChoices.contains($0) && reported.insert($0).inserted }
+        onChoicesSubmitted?(ordered)
+        legacyOnChoicesButtonTapped?()
+        nextStep()
     }
 
     func nextStep() {
