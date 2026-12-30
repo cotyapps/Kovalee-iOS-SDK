@@ -10,7 +10,12 @@ import KovaleeFramework
 
     struct AmplitudeWrapperImpl: EventTrackerManager, Manager {
 
-        init(withKey key: String, amplitudeTrackingEnable: Bool = true, sessionReplayPluginEnabled: Bool = false) {
+        init(
+            withKey key: String,
+            amplitudeTrackingEnable: Bool = true,
+            sessionReplayPluginEnabled: Bool = false,
+            userId: String? = nil
+        ) {
             KLogger.debug("initializing Amplitude")
             self.amplitudeTrackingEnable = amplitudeTrackingEnable
             let trackingOptions = TrackingOptions()
@@ -29,6 +34,12 @@ import KovaleeFramework
                     flushEventsOnClose: true
                 )
             ))
+
+            // Set before any event is sent, so a launch where Amplitude's own storage cannot be
+            // read still attaches its events to the existing user.
+            if let userId {
+                amplitude.withAmplitude { $0?.setUserId(userId: userId) }
+            }
             
             #if canImport(AmplitudeSwiftSessionReplayPlugin)
                 if sessionReplayPluginEnabled {
@@ -156,7 +167,12 @@ import KovaleeFramework
     }
 #else
     struct AmplitudeWrapperImpl: EventTrackerManager, Manager {
-        init(withKey key: String, amplitudeTrackingEnable: Bool = true, sessionReplayPluginEnabled: Bool = false) {
+        init(
+            withKey key: String,
+            amplitudeTrackingEnable: Bool = true,
+            sessionReplayPluginEnabled: Bool = false,
+            userId: String? = nil
+        ) {
         }
 
         func sendEvent(_ event: KovaleeFramework.Event) {

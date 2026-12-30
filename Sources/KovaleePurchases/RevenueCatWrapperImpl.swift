@@ -66,7 +66,10 @@ final class RevenueCatWrapperImpl: NSObject, PurchaseManager, Manager {
             return false
         }
     }
-    init(withKeys keys: KovaleeKeys.RevenueCat) {
+    /// - Parameter appUserID: the app's own identifier for the current user. When given,
+    ///   RevenueCat starts with it instead of its cached identifier, so a launch where that cache
+    ///   cannot be read does not create a new anonymous customer.
+    init(withKeys keys: KovaleeKeys.RevenueCat, appUserID: String? = nil) {
         super.init()
 
         KLogger.debug("initializing RevenueCat")
@@ -75,6 +78,7 @@ final class RevenueCatWrapperImpl: NSObject, PurchaseManager, Manager {
         Purchases.configure(
             with: RevenueCat.Configuration
                 .builder(withAPIKey: keys.sdkId)
+                .with(appUserID: appUserID)
                 .with(
                     purchasesAreCompletedBy: keys.observerMode ? .myApp : .revenueCat,
                     storeKitVersion: StoreKitVersion.storeKit2

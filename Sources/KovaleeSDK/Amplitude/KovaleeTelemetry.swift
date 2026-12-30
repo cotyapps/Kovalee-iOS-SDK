@@ -12,7 +12,8 @@ extension EventsTrackerManagerCreator: Creator {
         let amplitude = AmplitudeWrapperImpl(
             withKey: configuration.environment == .production ? keys.amplitude.prodSDKId : (keys.amplitude.devSDKId ?? ""),
             amplitudeTrackingEnable: configuration.environment == .production ? true : configuration.enableAmplitudeInDevelopment,
-            sessionReplayPluginEnabled: configuration.enableAmplitudeSessionReplay
+            sessionReplayPluginEnabled: configuration.enableAmplitudeSessionReplay,
+            userId: configuration.startingUserId
         )
 
         var trackers: [EventTrackerManager] = [amplitude]

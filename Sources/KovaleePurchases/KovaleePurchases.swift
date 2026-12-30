@@ -5,14 +5,14 @@ import RevenueCat
 
 extension PurchaseManagerCreator: Creator {
     public func createImplementation(
-        withConfiguration _: KovaleeSDK.Configuration,
+        withConfiguration configuration: KovaleeSDK.Configuration,
         andKeys keys: KovaleeKeys
     ) -> Manager {
         guard let key = keys.revenueCat else {
             fatalError("No configuration Key for RevenueCat found in the Keys file")
         }
 
-        return RevenueCatWrapperImpl(withKeys: key)
+        return RevenueCatWrapperImpl(withKeys: key, appUserID: configuration.startingUserId)
     }
 }
 
