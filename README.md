@@ -101,6 +101,26 @@ Kovalee.initialize(
 
 Session Replay is disabled by default. When enabled, the SDK automatically adds the `AmplitudeSwiftSessionReplayPlugin` to the Amplitude instance, and session replays will be available in your Amplitude dashboard.
 
+## Starting with your own user ID
+
+If your app has its own identifier for the current user, pass it in the `Configuration`:
+
+```swift
+Kovalee.initialize(
+    configuration: Configuration(
+        environment: .production,
+        userId: storedUserId
+    )
+)
+```
+
+Amplitude and RevenueCat then start with this identifier instead of one read from their own storage. This keeps the same user when the app is launched in the background while that storage cannot be read, for example before the device has been unlocked after a restart.
+
+- Read the identifier from storage that is available at any time, such as a file written with `.noFileProtection`. `UserDefaults` can read as empty on such a launch.
+- Pass the identifier you already use with `Kovalee.setAmplitudeUserId` and `Kovalee.setRevenueCatUserId`.
+- RevenueCat does not link an identifier given here to an earlier anonymous customer. Keep calling `Kovalee.setRevenueCatUserId` the first time a user gets an identifier.
+- Leave it out when the app has no identifier yet: the SDK then behaves as before.
+
 ## TikTok Integration
 
 KovaleeSDK supports [TikTok Events API](https://business-api.tiktok.com/portal/docs?id=1771100865818625) through the `KovaleeTikTok` module, allowing you to track app events and send them to TikTok for ad attribution and optimization.

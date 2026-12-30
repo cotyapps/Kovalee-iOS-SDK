@@ -27,6 +27,18 @@ public struct Configuration {
     public var enableExperimentalFeature: Bool
     public var enableAmplitudeInDevelopment: Bool = false
     public var enableAmplitudeSessionReplay: Bool = false
+    /// The app's own identifier for the current user, when it already has one at launch.
+    ///
+    /// When set, Amplitude and RevenueCat start with this identifier instead of one read from
+    /// their own storage. This keeps the same user on a launch where that storage cannot be read,
+    /// such as a background launch before the device has been unlocked.
+    ///
+    /// Pass the identifier the app already uses with ``Kovalee/setAmplitudeUserId(userId:)`` and
+    /// ``Kovalee/setRevenueCatUserId(userId:)``, and read it from storage that is available at any
+    /// time (a file written without file protection). RevenueCat does not link an identifier given
+    /// here to an earlier anonymous customer, so keep calling ``Kovalee/setRevenueCatUserId(userId:)``
+    /// the first time a user gets an identifier.
+    public var userId: String?
 
     /// Creates a configuration with environment, keys file name, and log level.
     ///
@@ -39,6 +51,7 @@ public struct Configuration {
     ///   - experimentalFeatureEnabled: enable any new experimental feature
     ///   - enableAmplitudeInDevelopment: enable Amplitude in development environment (default is false)
     ///   - enableAmplitudeSessionReplay: enable Amplitude Session Replay plugin (default is false)
+    ///   - userId: the app's own identifier for the current user, see ``userId`` (default is nil)
     public init(
         environment: Environment,
         keysFileName: String = KovaleeConstants.keysFileName,
@@ -46,9 +59,11 @@ public struct Configuration {
         alreadyIntegrated: Bool = false,
         enableExperimentalFeature: Bool = false,
         enableAmplitudeInDevelopment: Bool = false,
-        enableAmplitudeSessionReplay: Bool = false
+        enableAmplitudeSessionReplay: Bool = false,
+        userId: String? = nil
     ) {
         self.environment = environment
+        self.userId = userId
         keysFileUrl = Bundle.main.url(
             forResource: keysFileName,
             withExtension: "json"
@@ -66,14 +81,26 @@ public struct Configuration {
         logLevel: LogLevel = .info,
         alreadyIntegrated: Bool = false,
         enableExperimentalFeature: Bool = false,
-        enableAmplitudeSessionReplay: Bool = false
+        enableAmplitudeSessionReplay: Bool = false,
+        userId: String? = nil
     ) {
         self.environment = environment
+        self.userId = userId
         keysFileUrl = fileUrl
         self.logLevel = logLevel
         self.alreadyIntegrated = alreadyIntegrated
         self.enableExperimentalFeature = enableExperimentalFeature
         self.enableAmplitudeSessionReplay = enableAmplitudeSessionReplay
+    }
+}
+
+extension Configuration {
+    /// ``userId`` without surrounding whitespace, or nil when it is missing or blank.
+    package var startingUserId: String? {
+        guard let trimmed = userId?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else {
+            return nil
+        }
+        return trimmed
     }
 }
 
