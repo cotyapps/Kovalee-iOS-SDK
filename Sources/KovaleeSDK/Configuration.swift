@@ -33,7 +33,7 @@ public struct Configuration {
     /// their own storage. This keeps the same user on a launch where that storage cannot be read,
     /// such as a background launch before the device has been unlocked.
     ///
-    /// Pass the identifier the app already uses with ``Kovalee/setUserId(userId:)`` and
+    /// Pass the identifier the app already uses with ``Kovalee/setAmplitudeUserId(userId:)`` and
     /// ``Kovalee/setRevenueCatUserId(userId:)``, and read it from storage that is available at any
     /// time (a file written without file protection). RevenueCat does not link an identifier given
     /// here to an earlier anonymous customer, so keep calling ``Kovalee/setRevenueCatUserId(userId:)``

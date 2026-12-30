@@ -117,7 +117,7 @@ Kovalee.initialize(
 Amplitude and RevenueCat then start with this identifier instead of one read from their own storage. This keeps the same user when the app is launched in the background while that storage cannot be read, for example before the device has been unlocked after a restart.
 
 - Read the identifier from storage that is available at any time, such as a file written with `.noFileProtection`. `UserDefaults` can read as empty on such a launch.
-- Pass the identifier you already use with `Kovalee.setUserId` and `Kovalee.setRevenueCatUserId`.
+- Pass the identifier you already use with `Kovalee.setAmplitudeUserId` and `Kovalee.setRevenueCatUserId`.
 - RevenueCat does not link an identifier given here to an earlier anonymous customer. Keep calling `Kovalee.setRevenueCatUserId` the first time a user gets an identifier.
 - Leave it out when the app has no identifier yet: the SDK then behaves as before.
 
